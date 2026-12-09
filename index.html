@@ -1,0 +1,2376 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>바이브코딩으로 만드는 AI게임 공작소</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- 부산단디고딕 (단디체) 웹폰트 & 커스텀 오락실·장난감 스타일 -->
+  <style>
+    @font-face {
+      font-family: 'BusanDandiGothic';
+      src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/부산단디고딕L.woff2') format('woff2');
+      font-weight: 300;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'BusanDandiGothic';
+      src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/부산단디고딕M.woff2') format('woff2');
+      font-weight: 500;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'BusanDandiGothic';
+      src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/부산단디고딕B.woff2') format('woff2');
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'BusanDandiGothic', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 8% 10%, rgba(254, 240, 138, 0.55) 0%, transparent 32%),
+        radial-gradient(circle at 52% 4%, rgba(186, 230, 253, 0.55) 0%, transparent 36%),
+        radial-gradient(circle at 92% 14%, rgba(251, 207, 232, 0.58) 0%, transparent 34%),
+        linear-gradient(160deg, #faf5ff 0%, #eff8ff 52%, #fff1f7 100%);
+      background-attachment: fixed;
+      color: #2e1065;
+    }
+
+    /* 은은한 오락실 도트 패턴 */
+    .arcade-bg-pattern {
+      background-image: radial-gradient(rgba(124, 58, 237, 0.07) 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+    }
+
+    /* 태블릿·PC 한 화면 고정 레이아웃 (가로 768px & 세로 620px 이상) */
+    @media (min-width: 768px) and (min-height: 620px) {
+      body {
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .tablet-fit-shell {
+        height: 100dvh;
+        overflow: hidden;
+      }
+    }
+
+    /* =========================================
+       상단 보라색 프롬프트 카드 (나만의 게임주문)
+    ========================================= */
+    .prompt-hero-card {
+      background: linear-gradient(135deg, #7e57e2 0%, #6f46d8 55%, #7b4ce2 100%);
+      border: 3.5px solid #ffffff;
+      border-radius: 22px;
+      box-shadow:
+        0 8px 20px rgba(109, 40, 217, 0.22),
+        0 4px 0 rgba(91, 33, 182, 0.28);
+    }
+
+    .prompt-inner-box {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: inset 0 2px 6px rgba(109, 40, 217, 0.08);
+      transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+    }
+
+    .prompt-inner-box.prompt-updated {
+      border-color: #fde047;
+      box-shadow: 0 0 0 4px rgba(253, 224, 71, 0.65), inset 0 2px 8px rgba(236, 72, 153, 0.14);
+      animation: promptFlash 0.65s ease;
+    }
+
+    @keyframes promptFlash {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.012); }
+      100% { transform: scale(1); }
+    }
+
+    .prompt-textarea::-webkit-scrollbar {
+      width: 6px;
+    }
+    .prompt-textarea::-webkit-scrollbar-thumb {
+      background: rgba(124, 58, 237, 0.28);
+      border-radius: 999px;
+    }
+
+    /* =========================================
+       3D 장난감 카드 & 버튼 공통 스타일
+    ========================================= */
+    .toy-card {
+      border-radius: 20px;
+      border: 3px solid #ffffff;
+      box-shadow:
+        0 6px 14px rgba(109, 40, 217, 0.11),
+        0 3px 0 rgba(124, 58, 237, 0.14);
+    }
+
+    .btn-3d {
+      font-weight: 700;
+      border-radius: 14px;
+      border: 2.5px solid #ffffff;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      user-select: none;
+    }
+    .btn-3d:hover:not(:disabled) {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+    .btn-3d:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    /* 민트/하늘색 주문 복사 버튼 */
+    .btn-mint {
+      background: linear-gradient(180deg, #8df2f7 0%, #5ee0eb 100%);
+      color: #134e4a;
+      box-shadow: 0 4px 0 #1f9ca8, 0 6px 14px rgba(14, 116, 144, 0.28);
+    }
+    .btn-mint:active:not(:disabled) {
+      box-shadow: 0 1px 0 #1f9ca8;
+    }
+
+    /* 캔바 열기 버튼 */
+    .btn-canva {
+      background: linear-gradient(180deg, #fde047 0%, #facc15 100%);
+      color: #4c1d95;
+      box-shadow: 0 4px 0 #ca8a04, 0 6px 14px rgba(202, 138, 4, 0.25);
+    }
+    .btn-canva:active:not(:disabled) {
+      box-shadow: 0 1px 0 #ca8a04;
+    }
+
+    .btn-yellow {
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+      color: #4c1d95;
+      box-shadow: 0 3px 0 #ca8a04;
+    }
+    .btn-yellow:active:not(:disabled) {
+      box-shadow: 0 1px 0 #ca8a04;
+    }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 0 #5b21b6;
+    }
+    .btn-purple:active:not(:disabled) {
+      box-shadow: 0 1px 0 #5b21b6;
+    }
+
+    .btn-pink {
+      background: linear-gradient(180deg, #f472b6 0%, #ec4899 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 0 #be185d;
+    }
+    .btn-pink:active:not(:disabled) {
+      box-shadow: 0 1px 0 #be185d;
+    }
+
+    .btn-soft {
+      background: linear-gradient(180deg, #ffffff 0%, #f3e8ff 100%);
+      color: #5b21b6;
+      border-color: #d8b4fe;
+      box-shadow: 0 3px 0 #c084fc;
+    }
+    .btn-soft:active:not(:disabled) {
+      box-shadow: 0 1px 0 #c084fc;
+    }
+
+    /* =========================================
+       왼쪽 대형 3D 장난감 가챠 자판기
+    ========================================= */
+    .gacha-machine-shell {
+      border-radius: 28px;
+      background: linear-gradient(180deg, #f472b6 0%, #ec4899 42%, #8b5cf6 100%);
+      border: 4px solid #ffffff;
+      box-shadow:
+        0 12px 26px rgba(124, 58, 237, 0.25),
+        0 6px 0 #6d28d9,
+        inset 0 4px 12px rgba(255, 255, 255, 0.45);
+    }
+
+    .gacha-machine-shell.shaking {
+      animation: machineShake 0.14s infinite ease-in-out;
+    }
+
+    @keyframes machineShake {
+      0%   { transform: translate(0, 0) rotate(0deg); }
+      25%  { transform: translate(-3px, -1px) rotate(-0.8deg); }
+      50%  { transform: translate(3px, 1px) rotate(0.8deg); }
+      75%  { transform: translate(-2px, 1px) rotate(-0.5deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    /* 오락실 반짝 전구 */
+    .arcade-bulb {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: #fef08a;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 8px #fde047;
+      animation: bulbBlink 1.2s infinite alternate;
+    }
+    .arcade-bulb:nth-child(2) {
+      background: #7dd3fc;
+      box-shadow: 0 0 8px #38bdf8;
+      animation-delay: 0.4s;
+    }
+    .arcade-bulb:nth-child(3) {
+      background: #fbcfe8;
+      box-shadow: 0 0 8px #f472b6;
+      animation-delay: 0.8s;
+    }
+    @keyframes bulbBlink {
+      0% { opacity: 0.55; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.1); }
+    }
+
+    /* 투명 유리 돔 */
+    .gacha-dome-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100%;
+      min-height: 210px;
+      border-radius: 46% 46% 36% 36% / 44% 44% 34% 34%;
+      background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.92) 0%, rgba(224, 242, 254, 0.65) 45%, rgba(243, 232, 255, 0.72) 100%);
+      border: 5px solid #ffffff;
+      box-shadow:
+        inset 0 12px 24px rgba(255, 255, 255, 0.9),
+        inset 0 -14px 24px rgba(109, 40, 217, 0.16),
+        0 8px 18px rgba(76, 29, 149, 0.22);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .gacha-dome-gloss {
+      position: absolute;
+      top: 10%;
+      left: 11%;
+      width: 24%;
+      height: 36%;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0) 100%);
+      transform: rotate(-22deg);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .gacha-dome-gloss-2 {
+      position: absolute;
+      top: 18%;
+      right: 12%;
+      width: 11%;
+      height: 14%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.58);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    #gachaCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 왼쪽 장식 코인 투입구 */
+    .gacha-coin-slot {
+      width: 58px;
+      height: 62px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #fef9c3 0%, #fde047 100%);
+      border: 3px solid #ffffff;
+      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.8), 0 4px 0 #b45309;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .coin-slit {
+      width: 9px;
+      height: 26px;
+      border-radius: 999px;
+      background: #4c1d95;
+      border: 2px solid #f59e0b;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55);
+    }
+
+    /* 중앙 대형 3D 가챠 손잡이 (돌려요 버튼) */
+    .gacha-dial-stage {
+      position: relative;
+      width: 116px;
+      height: 116px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gacha-dial-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      border: 4px dashed rgba(254, 240, 138, 0.92);
+      box-shadow: 0 0 14px rgba(253, 224, 71, 0.45);
+      pointer-events: none;
+    }
+
+    .gacha-dial-stage.is-turning .gacha-dial-ring {
+      animation: ringSpin 0.7s linear infinite;
+    }
+
+    @keyframes ringSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    .gacha-dial {
+      position: relative;
+      width: 98px;
+      height: 98px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 25%, #fffbeb 0%, #fde047 42%, #f59e0b 100%);
+      border: 4px solid #ffffff;
+      box-shadow:
+        0 6px 0 #b45309,
+        0 10px 18px rgba(76, 29, 149, 0.35),
+        inset 0 4px 8px rgba(255, 255, 255, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      padding: 0;
+    }
+
+    .gacha-dial:hover:not(:disabled) {
+      transform: scale(1.06);
+    }
+
+    .gacha-dial:active:not(:disabled) {
+      transform: scale(0.96) translateY(3px);
+      box-shadow: 0 2px 0 #b45309, 0 4px 8px rgba(76, 29, 149, 0.3);
+    }
+
+    .gacha-dial.turning {
+      animation: dialSpin 1.32s cubic-bezier(0.32, 0.08, 0.25, 1) forwards;
+    }
+
+    @keyframes dialSpin {
+      0%   { transform: rotate(0deg) scale(1); }
+      12%  { transform: rotate(75deg) scale(0.95); }
+      35%  { transform: rotate(270deg) scale(1.04); }
+      65%  { transform: rotate(520deg) scale(1.02); }
+      88%  { transform: rotate(690deg) scale(0.98); }
+      100% { transform: rotate(720deg) scale(1); }
+    }
+
+    .gacha-dial-bar {
+      width: 104%;
+      height: 36px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ff7eb9 0%, #ec4899 100%);
+      border: 3px solid #ffffff;
+      box-shadow: 0 3px 0 #9d174d, 0 4px 8px rgba(0, 0, 0, 0.18);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 0 1px 2px rgba(131, 24, 67, 0.65);
+    }
+
+    /* 오른쪽 캡슐 배출구 */
+    .gacha-chute {
+      position: relative;
+      width: 70px;
+      height: 62px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #2e1065 0%, #4c1d95 100%);
+      border: 3px solid #ffffff;
+      box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.55), 0 4px 0 #5b21b6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .dropped-capsule {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      display: none;
+    }
+
+    .dropped-capsule.show {
+      display: block;
+      animation: capsuleDrop 0.48s cubic-bezier(0.22, 1.35, 0.45, 1) forwards;
+    }
+
+    @keyframes capsuleDrop {
+      0%   { transform: translateY(-48px) rotate(-90deg) scale(0.7); opacity: 0; }
+      65%  { transform: translateY(4px) rotate(12deg) scale(1.05); opacity: 1; }
+      100% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+    }
+
+    .capsule-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 40px;
+      height: 20px;
+      border-radius: 20px 20px 0 0;
+      border: 2.5px solid #ffffff;
+      border-bottom: 1.5px solid #ffffff;
+      background: linear-gradient(135deg, #ff7eb9 0%, #ec4899 100%);
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .capsule-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 40px;
+      height: 20px;
+      border-radius: 0 0 20px 20px;
+      border: 2.5px solid #ffffff;
+      border-top: 1.5px solid #e9d5ff;
+      background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .dropped-capsule.opening .capsule-top {
+      transform: translateY(-10px) rotate(-25deg);
+    }
+
+    .dropped-capsule.opening .capsule-bottom {
+      transform: translateY(8px) rotate(18deg);
+    }
+
+    /* 캡슐 열림 축하 팝업 */
+    .reveal-burst {
+      position: absolute;
+      inset: 10px;
+      border-radius: 22px;
+      background: linear-gradient(165deg, rgba(255, 251, 235, 0.97) 0%, rgba(253, 242, 248, 0.97) 55%, rgba(240, 249, 255, 0.97) 100%);
+      border: 4px solid #fde047;
+      box-shadow: 0 14px 32px rgba(76, 29, 149, 0.32);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.84);
+      transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1.35, 0.45, 1);
+    }
+
+    .reveal-burst.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    /* =========================================
+       오른쪽 카드형 선택 버튼 (반짝이는 테두리 + 체크)
+    ========================================= */
+    .choice-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 3px;
+      min-height: 44px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 2.5px solid #e9d5ff;
+      box-shadow: 0 3px 0 #ddd6fe;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      user-select: none;
+    }
+
+    .choice-card:hover {
+      transform: translateY(-1px);
+      border-color: #c084fc;
+      background: #fdfaff;
+    }
+
+    .choice-card:active {
+      transform: translateY(2px);
+    }
+
+    .choice-card .check-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 19px;
+      height: 19px;
+      border-radius: 999px;
+      background: #ec4899;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.22, 1.4, 0.45, 1);
+    }
+
+    .choice-card.selected {
+      border-color: #ec4899;
+      background: linear-gradient(180deg, #fff1f7 0%, #fce7f3 100%);
+      box-shadow: 0 0 0 2.5px rgba(244, 114, 182, 0.48), 0 3px 0 #db2777;
+      animation: cardGlow 1.5s infinite alternate;
+    }
+
+    .choice-card.selected .check-badge {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .choice-card.selected-sky {
+      border-color: #0284c7;
+      background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+      box-shadow: 0 0 0 2.5px rgba(56, 189, 248, 0.48), 0 3px 0 #0369a1;
+    }
+
+    .choice-card.selected-sky .check-badge {
+      background: #0284c7;
+    }
+
+    .choice-card.selected-purple {
+      border-color: #7c3aed;
+      background: linear-gradient(180deg, #f5f3ff 0%, #ede9fe 100%);
+      box-shadow: 0 0 0 2.5px rgba(167, 139, 250, 0.52), 0 3px 0 #6d28d9;
+    }
+
+    .choice-card.selected-purple .check-badge {
+      background: #7c3aed;
+    }
+
+    @keyframes cardGlow {
+      0%   { filter: brightness(1); }
+      100% { filter: brightness(1.04); }
+    }
+
+    /* 미션 뽑기 회전 효과 */
+    .mission-rolling {
+      background: linear-gradient(90deg, #fef9c3, #fce7f3, #e0f2fe) !important;
+      border-color: #7c3aed !important;
+    }
+
+    /* 상단 토스트 알림 배너 */
+    .toast-banner {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translate(-50%, -120%);
+      z-index: 60;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 60%, #db2777 100%);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      border: 3px solid #fde047;
+      box-shadow: 0 10px 26px rgba(76, 29, 149, 0.35);
+      transition: transform 0.28s cubic-bezier(0.22, 1.35, 0.45, 1), opacity 0.25s ease;
+      opacity: 0;
+      pointer-events: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast-banner.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    /* 반짝이 축하 별 입자 */
+    .sparkle-particle {
+      position: fixed;
+      z-index: 70;
+      font-size: 22px;
+      pointer-events: none;
+      user-select: none;
+      animation: sparkleFly 1.05s cubic-bezier(0.16, 0.88, 0.36, 1) forwards;
+    }
+
+    @keyframes sparkleFly {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
+      }
+      70% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.25) rotate(var(--rot));
+      }
+    }
+  </style>
+</head>
+<body class="arcade-bg-pattern">
+
+  <!-- 상단 토스트 알림 (alert() 대체) -->
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- 메인 컨테이너 (태블릿·PC에서 100dvh 한 화면 자동 맞춤) -->
+  <div class="tablet-fit-shell max-w-[1440px] mx-auto px-2.5 sm:px-4 py-2 flex flex-col gap-2">
+
+    <!-- ==========================================================
+         1. 초슬림 상단 타이틀 바
+    ========================================================== -->
+    <header class="shrink-0 flex items-center justify-between gap-2 px-1">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-pink-400 via-purple-500 to-sky-400 border-2 border-white shadow-md flex items-center justify-center text-xl shrink-0">
+          🕹️
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-baseline gap-x-2">
+            <h1 class="text-lg sm:text-xl lg:text-2xl font-bold text-purple-950 tracking-tight leading-tight">
+              바이브코딩으로 만드는 AI게임 공작소
+            </h1>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-yellow-300 border border-white text-purple-950 text-[11px] font-bold shadow-sm">
+              15분 만에 나만의 게임 개발자 되기!
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs font-medium text-purple-800/90 leading-tight">
+            뽑거나 골라서 나만의 게임을 만들어 보세요!
+          </p>
+        </div>
+      </div>
+
+      <!-- 소리 켜기/끄기 버튼 -->
+      <button id="soundToggleBtn" type="button" class="btn-3d btn-soft px-3 py-1 text-xs flex items-center gap-1 shrink-0" aria-label="효과음 켜기 또는 끄기">
+        <span id="soundIcon">🔊</span>
+        <span id="soundLabel">소리 켜짐</span>
+      </button>
+    </header>
+
+    <!-- ==========================================================
+         2. 상단 보라색 프롬프트 카드 (나만의 게임주문)
+    ========================================================== -->
+    <section class="shrink-0 prompt-hero-card px-3.5 sm:px-5 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="min-w-0">
+          <h2 class="text-base sm:text-lg lg:text-xl font-bold text-white flex items-center gap-1.5 leading-tight drop-shadow-sm">
+            <span>🪄</span>
+            <span>나만의 게임주문 (프롬프트)</span>
+          </h2>
+          <p id="promptSubtitle" class="text-[11px] sm:text-xs font-medium text-purple-100 leading-tight mt-0.5">
+            완성된 주문을 복사해서 캔바 코드에 붙여 넣어요!
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="copyPromptBtn" type="button" class="btn-3d btn-mint px-4 sm:px-5 py-1.5 sm:py-2 text-sm sm:text-base flex items-center gap-1.5">
+            <span>📋</span>
+            <span>주문 복사</span>
+          </button>
+          <a
+            href="https://www.canva.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-3d btn-canva px-3.5 sm:px-4 py-1.5 sm:py-2 text-sm sm:text-base flex items-center gap-1 no-underline"
+          >
+            <span>🎨</span>
+            <span>캔바 열기</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 하얀색 둥근 프롬프트 표시 상자 -->
+      <div id="promptInnerBox" class="prompt-inner-box px-3.5 sm:px-4 py-2">
+        <textarea
+          id="promptOutput"
+          readonly
+          rows="2"
+          class="prompt-textarea w-full h-[64px] md:h-[58px] lg:h-[66px] bg-transparent text-[#2d225a] text-[13px] sm:text-sm lg:text-[15px] font-medium leading-snug focus:outline-none resize-none"
+          aria-label="자동 완성된 나만의 게임주문 프롬프트"
+        ></textarea>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         3. 중앙 2분할 (태블릿 md 이상부터 50% : 50% 좌우 분할 & 화면 높이 자동 맞춤)
+            - 왼쪽: 대형 3D 장난감 가챠 자판기
+            - 오른쪽: 선택 결과 요약 바 + 직접 선택 버튼 (주인공/배경/게임종류 12종)
+    ========================================================== -->
+    <main class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-2.5 items-stretch">
+
+      <!-- [왼쪽 50% (md:col-span-6)] 대형 3D 장난감 가챠 자판기 -->
+      <section class="md:col-span-6 min-h-0 flex flex-col">
+        <div id="gachaMachine" class="gacha-machine-shell p-2.5 sm:p-3.5 flex-1 min-h-0 flex flex-col justify-between items-center relative overflow-hidden">
+
+          <!-- 상단 오락실 전구 & 라벨 -->
+          <div class="shrink-0 w-full flex items-center justify-between px-1 mb-1">
+            <div class="flex items-center gap-1.5">
+              <span class="arcade-bulb"></span>
+              <span class="arcade-bulb"></span>
+              <span class="arcade-bulb"></span>
+            </div>
+            <div class="px-3.5 py-0.5 rounded-full bg-yellow-300 border-2 border-white shadow text-purple-950 font-bold text-xs tracking-wide">
+              ⭐ AI 게임 랜덤 가챠 ⭐
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="arcade-bulb"></span>
+              <span class="arcade-bulb"></span>
+              <span class="arcade-bulb"></span>
+            </div>
+          </div>
+
+          <!-- 대형 투명 가챠 유리 돔 (남은 세로 공간 최대 활용) -->
+          <div class="flex-1 min-h-0 w-full flex items-center justify-center py-0.5">
+            <div id="gachaDome" class="gacha-dome-wrap" title="유리 돔을 톡톡 눌러 캡슐을 흔들어 보세요!">
+              <div class="gacha-dome-gloss"></div>
+              <div class="gacha-dome-gloss-2"></div>
+              <canvas id="gachaCanvas"></canvas>
+              <div class="absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-purple-950/65 text-white text-[10px] sm:text-[11px] font-bold whitespace-nowrap pointer-events-none backdrop-blur-sm">
+                👆 유리 돔을 톡톡 건드려 보세요!
+              </div>
+            </div>
+          </div>
+
+          <!-- 자판기 중앙 장식 바 -->
+          <div class="shrink-0 w-full max-w-[440px] h-2 rounded-full bg-gradient-to-r from-yellow-300 via-sky-300 to-pink-300 border border-white shadow my-1.5"></div>
+
+          <!-- 하단 조작부: 무료 코인 투입구 + 중앙 대형 돌리기 손잡이 + 캡슐 배출구 -->
+          <div class="shrink-0 w-full max-w-[460px] flex items-center justify-between gap-2 sm:gap-4 px-1 sm:px-2">
+
+            <!-- 왼쪽: 장식용 코인 투입구 -->
+            <div class="flex flex-col items-center gap-0.5">
+              <div class="gacha-coin-slot" aria-hidden="true">
+                <div class="coin-slit"></div>
+                <span class="text-[9px] font-bold text-purple-900 leading-none">FREE ⭐</span>
+              </div>
+              <span class="text-[10px] font-bold text-yellow-200 drop-shadow leading-none">무료 뽑기</span>
+            </div>
+
+            <!-- 중앙: 대형 3D 가챠 손잡이 (돌려요 버튼) -->
+            <div class="flex-1 flex flex-col items-center">
+              <div id="gachaDialStage" class="gacha-dial-stage">
+                <div class="gacha-dial-ring"></div>
+                <button id="gachaDial" type="button" class="gacha-dial" aria-label="가챠 손잡이 돌려요 버튼">
+                  <div class="gacha-dial-bar">↻ 돌려요!</div>
+                </button>
+              </div>
+              <span id="gachaHintText" class="text-[11px] sm:text-xs font-bold text-white mt-0.5 drop-shadow-sm text-center leading-tight">
+                손잡이를 눌러 뱅글뱅글 돌려 보세요!
+              </span>
+            </div>
+
+            <!-- 오른쪽: 캡슐 배출구 -->
+            <div class="flex flex-col items-center gap-0.5">
+              <div class="gacha-chute">
+                <span id="chuteEmptyText" class="text-[10px] font-bold text-purple-200/75">배출구</span>
+                <div id="droppedCapsule" class="dropped-capsule">
+                  <div id="capsuleTopHalf" class="capsule-top"></div>
+                  <div class="capsule-bottom"></div>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold text-yellow-200 drop-shadow leading-none">캡슐 톡!</span>
+            </div>
+
+          </div>
+
+          <!-- 캡슐 열림 축하 팝업 (자판기 안쪽) -->
+          <div id="revealBurst" class="reveal-burst" role="dialog" aria-label="뽑기 결과">
+            <div class="text-2xl sm:text-3xl mb-0.5 animate-bounce">🎉✨🌟</div>
+            <div class="text-xs font-bold text-pink-600 mb-0.5">캡슐이 열렸어요! 뽑힌 게임은?</div>
+            <div id="revealTitle" class="text-base sm:text-xl font-bold text-purple-950 mb-2.5 break-keep">
+              구름 위 유니콘의 초고속 런!
+            </div>
+            <div class="grid grid-cols-3 gap-2 w-full max-w-[310px] mb-3">
+              <div class="bg-white rounded-xl p-1.5 border-2 border-pink-300 shadow-sm">
+                <div class="text-[10px] font-bold text-pink-500">주인공</div>
+                <div id="revealHeroIcon" class="text-2xl my-0.5">🦄</div>
+                <div id="revealHeroName" class="text-xs font-bold text-purple-950">유니콘</div>
+              </div>
+              <div class="bg-white rounded-xl p-1.5 border-2 border-sky-300 shadow-sm">
+                <div class="text-[10px] font-bold text-sky-600">배경</div>
+                <div id="revealBgIcon" class="text-2xl my-0.5">☁️</div>
+                <div id="revealBgName" class="text-xs font-bold text-purple-950">구름 위</div>
+              </div>
+              <div class="bg-white rounded-xl p-1.5 border-2 border-purple-300 shadow-sm">
+                <div class="text-[10px] font-bold text-purple-600">게임 종류</div>
+                <div id="revealGameIcon" class="text-2xl my-0.5">🏃</div>
+                <div id="revealGameName" class="text-xs font-bold text-purple-950 leading-tight">달리기 러너</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2">
+              <button id="closeRevealBtn" type="button" class="btn-3d btn-purple px-3.5 py-1.5 text-xs sm:text-sm">
+                👍 이 게임으로 하기!
+              </button>
+              <button id="revealAgainBtn" type="button" class="btn-3d btn-yellow px-3.5 py-1.5 text-xs sm:text-sm">
+                🎲 다시 뽑기
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- [오른쪽 50% (md:col-span-6)] 현재 선택 결과 요약 + 직접 선택 버튼 (자동 높이 맞춤) -->
+      <section class="md:col-span-6 min-h-0 flex flex-col gap-1.5">
+
+        <!-- 오른쪽 상단: 뽑힌/선택한 결과 초슬림 요약 바 + 다시 뽑기 / 처음부터 -->
+        <div class="shrink-0 toy-card px-2.5 py-1.5 bg-gradient-to-r from-yellow-50 via-white to-pink-50 !border-yellow-400 flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-bold shrink-0">결과</span>
+              <h3 id="selectedGameTitle" class="text-xs sm:text-sm font-bold text-purple-950 truncate">
+                구름 위 유니콘의 초고속 런!
+              </h3>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="reSpinBtn" type="button" class="btn-3d btn-yellow px-2 py-0.5 text-[11px] flex items-center gap-0.5">
+                <span>🎰</span><span>다시 뽑기</span>
+              </button>
+              <button id="resetBtn" type="button" class="btn-3d btn-soft px-2 py-0.5 text-[11px] flex items-center gap-0.5">
+                <span>🔄</span><span>처음부터</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3개 선택 결과 칩 (1줄 압축 표시) -->
+          <div class="grid grid-cols-3 gap-1">
+            <div class="rounded-lg bg-pink-50 border border-pink-200 px-1.5 py-0.5 flex items-center justify-center gap-1 min-w-0">
+              <span id="resHeroIcon" class="text-base leading-none shrink-0">🦄</span>
+              <span id="resHeroName" class="text-[11px] sm:text-xs font-bold text-purple-950 truncate">유니콘</span>
+            </div>
+            <div class="rounded-lg bg-sky-50 border border-sky-200 px-1.5 py-0.5 flex items-center justify-center gap-1 min-w-0">
+              <span id="resBgIcon" class="text-base leading-none shrink-0">☁️</span>
+              <span id="resBgName" class="text-[11px] sm:text-xs font-bold text-purple-950 truncate">구름 위</span>
+            </div>
+            <div class="rounded-lg bg-purple-50 border border-purple-200 px-1.5 py-0.5 flex items-center justify-center gap-1 min-w-0">
+              <span id="resGameIcon" class="text-base leading-none shrink-0">🏃</span>
+              <span id="resGameName" class="text-[11px] sm:text-xs font-bold text-purple-950 truncate">달리기 러너</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ① 주인공 선택 (10개, 세로 자동 맞춤) -->
+        <div class="flex-[0.92] min-h-0 toy-card px-2.5 py-1.5 bg-gradient-to-br from-white to-pink-50/75 !border-pink-300 flex flex-col">
+          <div class="shrink-0 flex items-center justify-between mb-1">
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-pink-500 text-white text-[11px] font-bold flex items-center justify-center shadow-sm">1</span>
+              <h3 class="text-xs sm:text-sm font-bold text-purple-950">주인공 고르기</h3>
+            </div>
+            <button type="button" data-random-cat="hero" class="btn-3d btn-soft px-2 py-0.5 text-[11px] flex items-center gap-0.5">
+              <span>🎲</span><span>랜덤</span>
+            </button>
+          </div>
+          <div id="heroGrid" class="flex-1 min-h-0 grid grid-cols-5 grid-rows-2 gap-1"></div>
+        </div>
+
+        <!-- ② 게임 배경 선택 (10개, 세로 자동 맞춤) -->
+        <div class="flex-[0.92] min-h-0 toy-card px-2.5 py-1.5 bg-gradient-to-br from-white to-sky-50/75 !border-sky-300 flex flex-col">
+          <div class="shrink-0 flex items-center justify-between mb-1">
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-sky-500 text-white text-[11px] font-bold flex items-center justify-center shadow-sm">2</span>
+              <h3 class="text-xs sm:text-sm font-bold text-purple-950">배경 고르기</h3>
+            </div>
+            <button type="button" data-random-cat="bg" class="btn-3d btn-soft px-2 py-0.5 text-[11px] flex items-center gap-0.5">
+              <span>🎲</span><span>랜덤</span>
+            </button>
+          </div>
+          <div id="bgGrid" class="flex-1 min-h-0 grid grid-cols-5 grid-rows-2 gap-1"></div>
+        </div>
+
+        <!-- ③ 게임 종류 선택 (12개, 4x3 그리드로 태블릿 한 화면 맞춤) -->
+        <div class="flex-[1.18] min-h-0 toy-card px-2.5 py-1.5 bg-gradient-to-br from-white to-purple-50/85 !border-purple-300 flex flex-col">
+          <div class="shrink-0 flex items-center justify-between mb-1">
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-purple-600 text-white text-[11px] font-bold flex items-center justify-center shadow-sm">3</span>
+              <h3 class="text-xs sm:text-sm font-bold text-purple-950">게임 종류 고르기 <span class="text-[10px] font-medium text-purple-500">(12종)</span></h3>
+            </div>
+            <button type="button" data-random-cat="game" class="btn-3d btn-soft px-2 py-0.5 text-[11px] flex items-center gap-0.5">
+              <span>🎲</span><span>랜덤</span>
+            </button>
+          </div>
+          <div id="gameGrid" class="flex-1 min-h-0 grid grid-cols-3 sm:grid-cols-4 grid-rows-4 sm:grid-rows-3 gap-1"></div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- ==========================================================
+         4. 하단 슬림 바: 게임 업그레이드 미션 + STEP 1~4 진행 안내 (1줄 압축)
+    ========================================================== -->
+    <footer class="shrink-0 grid grid-cols-1 md:grid-cols-12 gap-2 items-stretch">
+
+      <!-- 게임 업그레이드 미션 (1줄 수평 바) -->
+      <section class="md:col-span-7 toy-card px-2.5 py-1.5 bg-gradient-to-r from-yellow-50 via-pink-50 to-purple-50 !border-yellow-400 flex flex-wrap sm:flex-nowrap items-center gap-2">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="text-lg">🚀</span>
+          <h3 class="text-xs sm:text-sm font-bold text-purple-950 whitespace-nowrap">업그레이드 미션</h3>
+        </div>
+
+        <button id="drawMissionBtn" type="button" class="btn-3d btn-purple px-2.5 py-1 text-xs flex items-center gap-1 shrink-0">
+          <span>🎁</span><span>미션 뽑기</span>
+        </button>
+
+        <div id="missionDisplayBox" class="flex-1 min-w-[140px] rounded-xl bg-white border-2 border-dashed border-pink-400 px-2.5 py-1 text-xs sm:text-[13px] font-bold text-purple-950 flex items-center gap-1.5 truncate">
+          <span id="missionIcon" class="text-base shrink-0">⭐</span>
+          <span id="missionText" class="truncate">빨리 완성했다면 미션을 뽑아 추가해 보세요!</span>
+        </div>
+
+        <button id="copyMissionBtn" type="button" class="btn-3d btn-pink px-2.5 py-1 text-xs shrink-0 flex items-center gap-1 disabled:opacity-50" disabled>
+          <span>📋</span><span>복사</span>
+        </button>
+      </section>
+
+      <!-- STEP 1 ~ STEP 4 하단 안내 (초슬림 4칸) -->
+      <section class="md:col-span-5 toy-card px-2 py-1.5 bg-white flex items-center">
+        <div class="grid grid-cols-4 gap-1.5 w-full">
+          <div class="rounded-xl bg-purple-50 border border-purple-200 px-1 py-1 text-center flex flex-col items-center justify-center">
+            <span class="text-[9px] font-bold text-purple-600 leading-none">STEP 1</span>
+            <div class="text-[11px] font-bold text-purple-950 leading-tight mt-0.5 whitespace-nowrap">🎰 뽑기/선택</div>
+          </div>
+          <div class="rounded-xl bg-pink-50 border border-pink-200 px-1 py-1 text-center flex flex-col items-center justify-center">
+            <span class="text-[9px] font-bold text-pink-600 leading-none">STEP 2</span>
+            <div class="text-[11px] font-bold text-purple-950 leading-tight mt-0.5 whitespace-nowrap">📋 주문복사</div>
+          </div>
+          <div class="rounded-xl bg-sky-50 border border-sky-200 px-1 py-1 text-center flex flex-col items-center justify-center">
+            <span class="text-[9px] font-bold text-sky-600 leading-none">STEP 3</span>
+            <div class="text-[11px] font-bold text-purple-950 leading-tight mt-0.5 whitespace-nowrap">🎨 붙여넣기</div>
+          </div>
+          <div class="rounded-xl bg-yellow-50 border border-yellow-300 px-1 py-1 text-center flex flex-col items-center justify-center">
+            <span class="text-[9px] font-bold text-amber-600 leading-none">STEP 4</span>
+            <div class="text-[11px] font-bold text-purple-950 leading-tight mt-0.5 whitespace-nowrap">🎮 게임실행</div>
+          </div>
+        </div>
+      </section>
+
+    </footer>
+
+  </div>
+
+  <!-- ==========================================================
+       자바스크립트 (데이터, 효과음, 가챠 물리 엔진, 프롬프트 조합)
+  ========================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==========================================================
+         1. 미리 정의된 게임 요소 데이터 (외부 AI API 없음)
+            - 배경별 보물·장애물·분위기·가게 메뉴, 주인공별 특징을 풍부하게 구성
+      ========================================================== */
+      const HEROES = [
+        { id: 'cat',     name: '고양이', icon: '🐱', trait: '날렵하게 움직이는 귀여운 고양이' },
+        { id: 'dog',     name: '강아지', icon: '🐶', trait: '꼬리를 흔들며 신나게 뛰노는 강아지' },
+        { id: 'rabbit',  name: '토끼',   icon: '🐰', trait: '깡충깡충 높이 뛰는 사랑스러운 토끼' },
+        { id: 'dino',    name: '공룡',   icon: '🦖', trait: '씩씩하고 힘센 꼬마 공룡' },
+        { id: 'robot',   name: '로봇',   icon: '🤖', trait: '반짝이는 불빛이 나오는 똑똑한 로봇' },
+        { id: 'alien',   name: '외계인', icon: '👽', trait: '신비한 초능력을 쓰는 꼬마 외계인' },
+        { id: 'penguin', name: '펭귄',   icon: '🐧', trait: '뒤뚱뒤뚱 귀엽게 미끄러지는 펭귄' },
+        { id: 'unicorn', name: '유니콘', icon: '🦄', trait: '무지개 빛 갈기를 날리는 마법 유니콘' },
+        { id: 'hamster', name: '햄스터', icon: '🐹', trait: '볼이 빵빵하고 빠른 쪼꼬미 햄스터' },
+        { id: 'dragon',  name: '용',     icon: '🐉', trait: '불꽃 날개를 펼치는 멋진 아기 용' }
+      ];
+
+      const BACKGROUNDS = [
+        { id: 'space',     name: '우주',            icon: '🚀', treasure: '반짝 별',    obstacle: '운석과 우주 악당',    shopItem: '별빛 우주 슬러시',  mood: '반짝이는 별과 행성이 떠다니는 신비한 우주' },
+        { id: 'ocean',     name: '바닷속',          icon: '🐠', treasure: '진주 보물',  obstacle: '가시 복어와 해파리',  shopItem: '산호초 젤리 주스',  mood: '알록달록 산호초와 물방울이 올라오는 푸른 바닷속' },
+        { id: 'candy',     name: '사탕 나라',       icon: '🍭', treasure: '황금 사탕',  obstacle: '끈적끈적 젤리 괴물',  shopItem: '무지개 솜사탕 케이크', mood: '달콤한 롤리팝과 도넛이 가득한 사탕 나라' },
+        { id: 'jungle',    name: '정글',            icon: '🌴', treasure: '황금 열매',  obstacle: '통나무와 가시 덩굴',  shopItem: '트로피컬 과일 주스', mood: '초록 잎사귀와 귀여운 숲속 풍경이 펼쳐진 정글' },
+        { id: 'christmas', name: '크리스마스 마을', icon: '🎄', treasure: '선물 상자',  obstacle: '굴러오는 눈덩이',     shopItem: '따뜻한 코코아 쿠키', mood: '하얀 눈과 반짝이는 트리가 빛나는 크리스마스 마을' },
+        { id: 'cloud',     name: '구름 위',         icon: '☁️', treasure: '구름 별',    obstacle: '번개 먹구름',         shopItem: '폭신폭신 구름 아이스크림', mood: '포근한 뭉게구름과 무지개가 떠 있는 하늘 위' },
+        { id: 'ice',       name: '얼음 왕국',       icon: '❄️', treasure: '얼음 보석',  obstacle: '미끄러운 고드름',     shopItem: '눈꽃 샤베트 빙수',  mood: '반짝이는 눈꽃과 수정 성이 있는 시원한 얼음 왕국' },
+        { id: 'magic',     name: '마법 학교',       icon: '🪄', treasure: '마법 보석',  obstacle: '장난꾸러기 유령',     shopItem: '반짝이는 마법 물약', mood: '떠다니는 마법 책과 빛나는 촛불이 있는 마법 학교' },
+        { id: 'future',    name: '미래 도시',       icon: '🏙️', treasure: '에너지 코어', obstacle: '고장 난 드론',       shopItem: '네온 별빛 버거',    mood: '하늘 자동차와 네온 불빛이 반짝이는 미래 도시' },
+        { id: 'rainbow',   name: '무지개 섬',       icon: '🌈', treasure: '무지개 보석', obstacle: '심술쟁이 바람 회오리', shopItem: '일곱빛깔 무지개 도넛', mood: '일곱 색깔 무지개와 꽃밭이 펼쳐진 무지개 섬' }
+      ];
+
+      const GAMES = [
+        {
+          id: 'runner',
+          name: '신나는 달리기 러너 게임',
+          shortName: '달리기 러너',
+          icon: '🏃',
+          makeRule: (bg, hero) =>
+            `${josa(hero.name, '이', '가')} 앞으로 신나게 달리면서 점프와 숙이기(슬라이딩)로 ${josa(bg.obstacle, '을', '를')} 피하고 ${josa(bg.treasure, '을', '를')} 모으는 속도감 넘치는 달리기(러너) 게임이야`,
+          controlsAndEnd: '키보드 위·아래 방향키나 화면의 큰 점프·슬라이딩 버튼으로 조작하고, 멀리 달릴수록 속도가 점점 빨라지며 3번 부딪히면 달린 거리와 점수가 나오며 끝나게 해 줘.',
+          makeTitle: (bg, hero) => `${bg.name} ${hero.name}의 초고속 런!`
+        },
+        {
+          id: 'shooter',
+          name: '빵야빵야 총 슈팅 게임',
+          shortName: '총 슈팅 게임',
+          icon: '🔫',
+          makeRule: (bg, hero) =>
+            `${josa(hero.name, '이', '가')} 귀여운 별빛 레이저 총을 쏴서 다가오는 ${josa(bg.obstacle, '을', '를')} 맞혀 물리치고 ${bg.treasure} 아이템을 먹는 통쾌한 총 슈팅 게임이야`,
+          controlsAndEnd: '키보드 방향키와 스페이스바 또는 화면의 이동·발사 버튼으로 조작하고, 연속으로 맞히면 콤보와 3갈래 파워 총알이 나가며 체력이 다 떨어지거나 보스를 이기면 끝나게 해 줘.',
+          makeTitle: (bg, hero) => `${bg.name} ${hero.name}의 별빛 총 대작전`
+        },
+        {
+          id: 'pet',
+          name: '가상 펫 키우기 게임',
+          shortName: '가상 키우기',
+          icon: '🥚',
+          makeRule: (bg, hero) =>
+            `${bg.name}에서 ${hero.name}에게 밥 주기, 놀아주기, 씻겨주기, 재워주기를 하며 배고픔·기분·체력 게이지를 채우고 레벨업시키는 귀여운 가상 키우기 게임이야`,
+          controlsAndEnd: '화면의 큰 돌보기 버튼들을 눌러 주인공을 돌보고, 하트와 경험치가 쌓이면 주인공이 멋지게 성장하며 최종 레벨에 도달하면 축하 엔딩 화면이 나오게 해 줘.',
+          makeTitle: (bg, hero) => `두근두근 ${bg.name} ${hero.name} 키우기`
+        },
+        {
+          id: 'shop',
+          name: '가상 가게 사장님 게임',
+          shortName: '가상 가게',
+          icon: '🧁',
+          makeRule: (bg, hero) =>
+            `${josa(hero.name, '이', '가')} 사장님이 되어 귀여운 손님들의 주문을 보고 알맞은 재료를 골라 '${bg.shopItem}'${hasBatchim(bg.shopItem) ? '을' : '를'} 만들어 파는 가상 가게 시뮬레이션 게임이야`,
+          controlsAndEnd: '마우스 클릭이나 화면 터치로 주문에 맞는 재료를 순서대로 골라 손님에게 주면 코인이 쌓이고, 제한 시간 60초 안에 목표 매출을 달성하면 대성공 축하 화면이 나오게 해 줘.',
+          makeTitle: (bg, hero) => `${bg.name} ${hero.name}의 인기 만점 가게`
+        },
+        {
+          id: 'rhythm',
+          name: '신나는 리듬 타기 게임',
+          shortName: '리듬 게임',
+          icon: '🎵',
+          makeRule: (bg, hero) =>
+            `신나는 박자에 맞춰 내려오는 ${bg.treasure} 노트가 판정선에 닿을 때 타이밍 좋게 눌러 ${josa(hero.name, '이', '가')} 춤추는 리듬 게임이야`,
+          controlsAndEnd: '키보드 4개 키(D, F, J, K)나 화면의 큰 4색 리듬 버튼으로 조작하고, Perfect·Good 판정과 콤보에 따라 점수가 올라가며 노래가 끝나면 등급(S, A, B)이 나오게 해 줘.',
+          makeTitle: (bg, hero) => `${bg.name} ${hero.name}의 팡팡 리듬쇼`
+        },
+        {
+          id: 'tower',
+          name: '하늘 높이 블록 쌓기',
+          shortName: '블록 쌓기',
+          icon: '🧱',
+          makeRule: (bg, hero) =>
+            `좌우로 움직이는 알록달록한 블록을 타이밍 좋게 떨어뜨려 ${josa(hero.name, '과', '와')} 함께 ${bg.name} 하늘 높이 탑을 쌓는 게임이야`,
+          controlsAndEnd: '스페이스바나 화면 터치로 블록을 내려놓고, 정확히 맞춰 쌓으면 콤보 보너스 점수가 올라가며 블록을 완전히 놓치면 최고 층수와 함께 끝나게 해 줘.',
+          makeTitle: (bg, hero) => `${bg.name} ${hero.name}의 하늘 탑 쌓기`
+        },
+        {
+          id: 'catch',
+          name: '떨어지는 보물 받기',
+          shortName: '보물 받기',
+          icon: '💎',
+          makeRule: (bg, hero) =>
+            `주인공을 좌우로 움직여 하늘에서 떨어지는 ${josa(bg.treasure, '을', '를')} 받으면 점수가 올라가고 ${josa(bg.obstacle, '은', '는')} 피하는 게임이야`,
+          controlsAndEnd: '키보드 좌우 방향키와 화면의 큰 좌우 버튼으로 쉽게 조작하고, 제한 시간 30초가 지나거나 방해물에 3번 닿으면 게임이 끝나게 해 줘.',
+          makeTitle: (bg, hero) => `${bg.name} ${hero.name}의 ${bg.treasure} 받기`
+        },
+        {
+          id: 'dodge',
+          name: '장애물 피하기',
+          shortName: '장애물 피하기',
+          icon: '⚡',
+          makeRule: (bg, hero) =>
+            `사방에서 빠르게 다가오는 ${josa(bg.obstacle, '을', '를')} 요리조리 피하면서 오래 버티고 가끔 나오는 ${josa(bg.treasure, '을', '를')} 먹는 게임이야`,
+          controlsAndEnd: '키보드 방향키나 화면의 큰 이동 버튼으로 쉽게 조작하고, 버틸수록 점수가 올라가며 장애물에 3번 부딪히면 게임이 끝나게 해 줘.',
+          makeTitle: (bg, hero) => `${bg.name} ${hero.name}의 아슬아슬 피하기`
+        },
+        {
+          id: 'tap',
+          name: '캐릭터 빠르게 터치하기',
+          shortName: '빠르게 터치',
+          icon: '👆',
+          makeRule: (bg, hero) =>
+            `화면의 여러 위치에 뿅뿅 나타나는 ${josa(hero.name, '과', '와')} ${josa(bg.treasure, '을', '를')} 빠르게 터치하고 ${josa(bg.obstacle, '은', '는')} 누르지 않는 순발력 게임이야`,
+          controlsAndEnd: '마우스 클릭이나 손가락 터치로 빠르게 누르면 점수와 콤보가 올라가고, 제한 시간 30초가 지나면 게임이 끝나게 해 줘.',
+          makeTitle: (bg, hero) => `${bg.name} ${hero.name} 팡팡 터치하기`
+        },
+        {
+          id: 'memory',
+          name: '같은 그림 찾기',
+          shortName: '같은 그림 찾기',
+          icon: '🃏',
+          makeRule: (bg, hero) =>
+            `${bg.name}의 귀여운 카드들을 뒤집어 ${josa(hero.name, '과', '와')} ${bg.treasure} 등 같은 그림 두 장의 짝을 모두 찾는 기억력 카드 게임이야`,
+          controlsAndEnd: '마우스 클릭이나 손가락 터치로 카드를 두 장씩 뒤집고, 연속으로 맞히면 보너스 점수가 올라가며 모든 짝을 찾으면 축하 메시지와 함께 끝나게 해 줘.',
+          makeTitle: (bg, hero) => `${bg.name} ${hero.name}의 비밀 카드 찾기`
+        },
+        {
+          id: 'maze',
+          name: '미로 탈출하기',
+          shortName: '미로 탈출',
+          icon: '🧩',
+          makeRule: (bg, hero) =>
+            `방향키나 화면 버튼으로 ${josa(hero.name, '을', '를')} 움직여 길목의 ${josa(bg.treasure, '을', '를')} 모으고 출구를 찾아 미로를 탈출하는 게임이야`,
+          controlsAndEnd: '키보드 방향키나 화면의 큰 상하좌우 버튼으로 쉽게 조작하고, 출구에 도착하면 클리어 시간·점수와 함께 축하 메시지가 나오게 해 줘.',
+          makeTitle: (bg, hero) => `${bg.name} ${hero.name}의 미로 대탈출`
+        },
+        {
+          id: 'jump',
+          name: '점프하며 아이템 모으기',
+          shortName: '점프 아이템',
+          icon: '⭐',
+          makeRule: (bg, hero) =>
+            `${josa(hero.name, '이', '가')} 발판 위를 통통 점프하면서 ${josa(bg.obstacle, '을', '를')} 피하고 공중에 떠 있는 ${josa(bg.treasure, '을', '를')} 모으는 게임이야`,
+          controlsAndEnd: '키보드 스페이스바나 화면의 큰 점프 버튼(2단 점프 포함)으로 조작하고, 아이템을 모으면 점수가 올라가며 장애물에 3번 부딪히면 게임이 끝나게 해 줘.',
+          makeTitle: (bg, hero) => `${bg.name} ${hero.name}의 점프 대모험`
+        }
+      ];
+
+      const UPGRADE_MISSIONS = [
+        { icon: '🔊', text: '게임에 효과음을 추가해 줘.' },
+        { icon: '🌟', text: '보너스 아이템을 추가해 줘.' },
+        { icon: '⚡', text: '게임을 더 빠르게 만들어 줘.' },
+        { icon: '🏆', text: '최고 기록을 표시해 줘.' },
+        { icon: '🎆', text: '게임이 끝나면 폭죽이 터지게 해 줘.' },
+        { icon: '🥰', text: '주인공을 더 귀엽게 만들어 줘.' },
+        { icon: '🎚️', text: '게임의 난이도를 선택할 수 있게 해 줘.' },
+        { icon: '🌈', text: '무지개색 아이템을 추가해 줘.' }
+      ];
+
+      /* ==========================================================
+         1-2. 화면 스타일 (캔바 AI가 매번 다른 그림을 그리도록 뽑는 디자인 축)
+      ========================================================== */
+      const VISUAL_STYLES = [
+        {
+          id: 'pixel',
+          icon: '👾',
+          label: '레트로 8비트 도트 오락실',
+          short: '8비트 도트',
+          prompt: '화면 전체는 검은색 배경에 초록·노랑·분홍 원색만 쓴 8비트 도트 픽셀 그래픽으로 만들고, 글씨와 버튼도 네모난 픽셀 모양에 투박한 오락실 기계 느낌으로 그려 줘.'
+        },
+        {
+          id: 'neon',
+          icon: '🌃',
+          label: '네온 사이버 아케이드',
+          short: '네온 아케이드',
+          prompt: '화면 전체는 보라·남색 밤하늘 배경에 청록과 자주색 네온 빛이 번지는 사이버 아케이드로 만들고, 버튼과 점수판은 빛나는 네온 테두리의 미래형 계기판처럼 그려 줘.'
+        },
+        {
+          id: 'watercolor',
+          icon: '🖌️',
+          label: '따뜻한 동화책 수채화',
+          short: '동화 수채화',
+          prompt: '화면 전체는 크림색 종이 위에 물감이 부드럽게 번진 동화책 수채화로 그리고, 선은 둥글고 손으로 그린 듯 삐뚤빼뚤하게, 글씨는 동글동글한 손글씨 느낌으로 만들어 줘.'
+        },
+        {
+          id: 'popart',
+          icon: '💥',
+          label: '톡톡 튀는 만화책 팝아트',
+          short: '만화 팝아트',
+          prompt: '화면 전체는 굵은 검정 테두리와 노랑·빨강·파랑 원색이 튀는 만화책 팝아트로 만들고, 방사형 효과선과 말풍선, 점으로 찍은 만화 질감을 넣어 줘.'
+        },
+        {
+          id: 'blocks',
+          icon: '🧱',
+          label: '알록달록 블록 장난감',
+          short: '블록 장난감',
+          prompt: '화면 전체는 반질반질한 플라스틱 장난감 블록으로 만든 듯한 입체감으로 그리고, 버튼은 알록달록한 레고 블록처럼, 배경도 블록을 쌓아 만든 놀이방처럼 꾸며 줘.'
+        },
+        {
+          id: 'collage',
+          icon: '✂️',
+          label: '종이 오리기 콜라주',
+          short: '종이 콜라주',
+          prompt: '화면 전체는 색종이를 오려 붙인 콜라주처럼 만들고, 종이마다 살짝 그림자가 지고 가장자리는 삐뚤빼뚤한 손오림 느낌에, 글씨도 색종이에 쓴 듯한 따뜻한 느낌으로 그려 줘.'
+        },
+        {
+          id: 'minimal',
+          icon: '🤍',
+          label: '하양 미니멀 스튜디오',
+          short: '미니멀',
+          prompt: '화면 전체는 새하얀 배경에 여백을 크게 두고, 단순한 도형 아이콘과 부드러운 회색 그림자, 산뜻한 포인트 색 한두 가지만 쓴 깔끔한 미니멀 스타일로 만들어 줘.'
+        },
+        {
+          id: 'hanji',
+          icon: '🏮',
+          label: '한지와 먹 전통 그림',
+          short: '한지 먹그림',
+          prompt: '화면 전체는 누런 한지 질감 배경에 붓으로 그린 먹선과 단청의 붉은색·쪽빛·금색 포인트를 쓴 옛 그림 스타일로 만들고, 버튼과 점수판은 둥근 나무판 느낌으로 그려 줘.'
+        }
+      ];
+
+      /* ==========================================================
+         2. 앱 상태 (친숙한 기본 조합으로 시작)
+      ========================================================== */
+      const state = {
+        heroId: 'unicorn',
+        bgId: 'cloud',
+        gameId: 'runner',
+        styleId: 'watercolor',
+        isSpinning: false,
+        soundEnabled: true,
+        currentMission: null
+      };
+
+      /* ==========================================================
+         3. Web Audio API 합성 효과음 엔진 (드르륵 손잡이 + 공 달그락 소리)
+      ========================================================== */
+      const SoundFX = (() => {
+        let ctx = null;
+        let lastRattleTime = 0;
+
+        function getCtx() {
+          if (!state.soundEnabled) return null;
+          try {
+            if (!ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!AudioCtx) return null;
+              ctx = new AudioCtx();
+            }
+            if (ctx.state === 'suspended') {
+              ctx.resume();
+            }
+            return ctx;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function playSelect() {
+          const c = getCtx();
+          if (!c) return;
+          const now = c.currentTime;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(540, now);
+          osc.frequency.exponentialRampToValueAtTime(860, now + 0.08);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        }
+
+        function playCrank() {
+          const c = getCtx();
+          if (!c) return;
+          const now = c.currentTime;
+          // 손잡이 기어가 맞물리며 돌아가는 "드르르르르륵!" 래칫 소리
+          const clickOffsets = [
+            0.00, 0.065, 0.13, 0.19, 0.25, 0.305, 0.36, 0.415,
+            0.47, 0.525, 0.58, 0.64, 0.70, 0.76, 0.825, 0.895,
+            0.97, 1.05, 1.135, 1.22
+          ];
+
+          const bufferSize = Math.floor(c.sampleRate * 0.024);
+          const noiseBuffer = c.createBuffer(1, bufferSize, c.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+          }
+
+          clickOffsets.forEach((offset, i) => {
+            const t = now + offset;
+
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = 'sawtooth';
+            const pitch = 290 + (i % 4) * 32 + Math.min(110, i * 5);
+            osc.frequency.setValueAtTime(pitch, t);
+            osc.frequency.exponentialRampToValueAtTime(95, t + 0.032);
+            gain.gain.setValueAtTime(0.18, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.036);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(t);
+            osc.stop(t + 0.04);
+
+            const noise = c.createBufferSource();
+            noise.buffer = noiseBuffer;
+            const filter = c.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(1650 + (i % 3) * 260, t);
+            filter.Q.setValueAtTime(2.6, t);
+            const nGain = c.createGain();
+            nGain.gain.setValueAtTime(0.24, t);
+            nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.024);
+            noise.connect(filter);
+            filter.connect(nGain);
+            nGain.connect(c.destination);
+            noise.start(t);
+            noise.stop(t + 0.026);
+          });
+        }
+
+        function playBallRattle(intensity = 0.7) {
+          const c = getCtx();
+          if (!c) return;
+          const now = c.currentTime;
+          if (now - lastRattleTime < 0.038) return;
+          lastRattleTime = now;
+
+          const vol = Math.min(0.24, Math.max(0.04, intensity * 0.2));
+          const baseFreq = 860 + Math.random() * 1180;
+
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.54, now + 0.032);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.042);
+
+          const osc2 = c.createOscillator();
+          const gain2 = c.createGain();
+          osc2.type = 'sine';
+          osc2.frequency.setValueAtTime(baseFreq * 1.85, now);
+          gain2.gain.setValueAtTime(vol * 0.45, now);
+          gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+          osc2.connect(gain2);
+          gain2.connect(c.destination);
+          osc2.start(now);
+          osc2.stop(now + 0.026);
+        }
+
+        function playChuteDrop() {
+          const c = getCtx();
+          if (!c) return;
+          const now = c.currentTime;
+          [0, 0.16, 0.29].forEach((offset, idx) => {
+            const t = now + offset;
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(420 - idx * 45, t);
+            osc.frequency.exponentialRampToValueAtTime(190, t + 0.09);
+            gain.gain.setValueAtTime(0.24 / (idx + 1), t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(t);
+            osc.stop(t + 0.11);
+          });
+        }
+
+        function playCapsuleOpenFanfare() {
+          const c = getCtx();
+          if (!c) return;
+          const now = c.currentTime;
+
+          const pop = c.createOscillator();
+          const popGain = c.createGain();
+          pop.type = 'sine';
+          pop.frequency.setValueAtTime(260, now);
+          pop.frequency.exponentialRampToValueAtTime(920, now + 0.09);
+          popGain.gain.setValueAtTime(0.25, now);
+          popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          pop.connect(popGain);
+          popGain.connect(c.destination);
+          pop.start(now);
+          pop.stop(now + 0.12);
+
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const t = now + 0.1 + i * 0.085;
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = i === 3 ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            const dur = i === 3 ? 0.42 : 0.16;
+            gain.gain.setValueAtTime(0.18, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(t);
+            osc.stop(t + dur + 0.02);
+          });
+        }
+
+        function playCopySuccess() {
+          const c = getCtx();
+          if (!c) return;
+          const now = c.currentTime;
+          [784, 1046.5].forEach((freq, i) => {
+            const t = now + i * 0.08;
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.16, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(t);
+            osc.stop(t + 0.2);
+          });
+        }
+
+        function playTick() {
+          const c = getCtx();
+          if (!c) return;
+          const now = c.currentTime;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(660, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.04);
+        }
+
+        return {
+          playSelect,
+          playCrank,
+          playBallRattle,
+          playChuteDrop,
+          playCapsuleOpenFanfare,
+          playCopySuccess,
+          playTick
+        };
+      })();
+
+      /* ==========================================================
+         4. 한국어 받침 판별 도우미
+      ========================================================== */
+      function hasBatchim(word) {
+        if (!word) return false;
+        const lastChar = word.trim().charCodeAt(word.trim().length - 1);
+        if (lastChar < 0xAC00 || lastChar > 0xD7A3) return false;
+        return (lastChar - 0xAC00) % 28 !== 0;
+      }
+
+      // 말끝 받침에 맞는 조사 붙이기 (예: 유니콘 + 이 / 고양이 + 가)
+      function josa(word, withBatchim, withoutBatchim) {
+        return `${word}${hasBatchim(word) ? withBatchim : withoutBatchim}`;
+      }
+
+      /* ==========================================================
+         5. DOM 요소 캐싱
+      ========================================================== */
+      const el = {
+        heroGrid: document.getElementById('heroGrid'),
+        bgGrid: document.getElementById('bgGrid'),
+        gameGrid: document.getElementById('gameGrid'),
+        selectedGameTitle: document.getElementById('selectedGameTitle'),
+        resHeroIcon: document.getElementById('resHeroIcon'),
+        resHeroName: document.getElementById('resHeroName'),
+        resBgIcon: document.getElementById('resBgIcon'),
+        resBgName: document.getElementById('resBgName'),
+        resGameIcon: document.getElementById('resGameIcon'),
+        resGameName: document.getElementById('resGameName'),
+        promptInnerBox: document.getElementById('promptInnerBox'),
+        promptOutput: document.getElementById('promptOutput'),
+        promptSubtitle: document.getElementById('promptSubtitle'),
+        copyPromptBtn: document.getElementById('copyPromptBtn'),
+        reSpinBtn: document.getElementById('reSpinBtn'),
+        resetBtn: document.getElementById('resetBtn'),
+        gachaMachine: document.getElementById('gachaMachine'),
+        gachaDome: document.getElementById('gachaDome'),
+        gachaCanvas: document.getElementById('gachaCanvas'),
+        gachaDialStage: document.getElementById('gachaDialStage'),
+        gachaDial: document.getElementById('gachaDial'),
+        gachaHintText: document.getElementById('gachaHintText'),
+        chuteEmptyText: document.getElementById('chuteEmptyText'),
+        droppedCapsule: document.getElementById('droppedCapsule'),
+        capsuleTopHalf: document.getElementById('capsuleTopHalf'),
+        revealBurst: document.getElementById('revealBurst'),
+        revealTitle: document.getElementById('revealTitle'),
+        revealHeroIcon: document.getElementById('revealHeroIcon'),
+        revealHeroName: document.getElementById('revealHeroName'),
+        revealBgIcon: document.getElementById('revealBgIcon'),
+        revealBgName: document.getElementById('revealBgName'),
+        revealGameIcon: document.getElementById('revealGameIcon'),
+        revealGameName: document.getElementById('revealGameName'),
+        closeRevealBtn: document.getElementById('closeRevealBtn'),
+        revealAgainBtn: document.getElementById('revealAgainBtn'),
+        drawMissionBtn: document.getElementById('drawMissionBtn'),
+        missionDisplayBox: document.getElementById('missionDisplayBox'),
+        missionIcon: document.getElementById('missionIcon'),
+        missionText: document.getElementById('missionText'),
+        copyMissionBtn: document.getElementById('copyMissionBtn'),
+        soundToggleBtn: document.getElementById('soundToggleBtn'),
+        soundIcon: document.getElementById('soundIcon'),
+        soundLabel: document.getElementById('soundLabel'),
+        toastBanner: document.getElementById('toastBanner')
+      };
+
+      /* ==========================================================
+         6. 토스트 알림 & 반짝이 별 폭죽 효과
+      ========================================================== */
+      let toastTimer = null;
+      function showToast(message) {
+        el.toastBanner.textContent = message;
+        el.toastBanner.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toastBanner.classList.remove('show');
+        }, 2800);
+      }
+
+      function spawnSparkles(originX, originY, count = 20) {
+        const icons = ['⭐', '✨', '🌟', '💖', '🎉', '💫'];
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement('div');
+          p.className = 'sparkle-particle';
+          p.textContent = icons[Math.floor(Math.random() * icons.length)];
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const dist = 70 + Math.random() * 140;
+          const tx = Math.cos(angle) * dist;
+          const ty = Math.sin(angle) * dist - 30;
+          const rot = (Math.random() - 0.5) * 360;
+          p.style.left = `${originX}px`;
+          p.style.top = `${originY}px`;
+          p.style.setProperty('--tx', `${tx}px`);
+          p.style.setProperty('--ty', `${ty}px`);
+          p.style.setProperty('--rot', `${rot}deg`);
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 1100);
+        }
+      }
+
+      /* ==========================================================
+         7. 오른쪽 선택 카드 생성 및 클릭 이벤트 연결
+      ========================================================== */
+      function renderChoiceCards() {
+        el.heroGrid.innerHTML = HEROES.map(item => `
+          <button type="button" class="choice-card" data-type="hero" data-id="${item.id}" aria-pressed="false">
+            <span class="check-badge">✓</span>
+            <span class="text-xl lg:text-2xl leading-none">${item.icon}</span>
+            <span class="text-[11px] lg:text-xs font-bold text-purple-950 leading-tight">${item.name}</span>
+          </button>
+        `).join('');
+
+        el.bgGrid.innerHTML = BACKGROUNDS.map(item => `
+          <button type="button" class="choice-card" data-type="bg" data-id="${item.id}" aria-pressed="false">
+            <span class="check-badge">✓</span>
+            <span class="text-xl lg:text-2xl leading-none">${item.icon}</span>
+            <span class="text-[10px] lg:text-[11px] font-bold text-purple-950 leading-tight break-keep text-center">${item.name}</span>
+          </button>
+        `).join('');
+
+        el.gameGrid.innerHTML = GAMES.map(item => `
+          <button type="button" class="choice-card !min-h-[34px] !flex-row !justify-start !gap-1 !px-1.5 !py-0.5" data-type="game" data-id="${item.id}" title="${item.name}" aria-pressed="false">
+            <span class="check-badge">✓</span>
+            <span class="text-base lg:text-lg shrink-0 leading-none">${item.icon}</span>
+            <span class="text-[10px] lg:text-[11px] font-bold text-purple-950 leading-tight text-left truncate">${item.shortName}</span>
+          </button>
+        `).join('');
+
+        document.querySelectorAll('.choice-card').forEach(card => {
+          card.addEventListener('click', () => {
+            if (state.isSpinning) return;
+            const type = card.dataset.type;
+            const id = card.dataset.id;
+            if (type === 'hero') state.heroId = id;
+            if (type === 'bg') state.bgId = id;
+            if (type === 'game') state.gameId = id;
+            SoundFX.playSelect();
+            el.revealBurst.classList.remove('active');
+            syncUI();
+          });
+        });
+
+        document.querySelectorAll('[data-random-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (state.isSpinning) return;
+            const cat = btn.dataset.randomCat;
+            if (cat === 'hero') state.heroId = pickDifferent(HEROES, state.heroId).id;
+            if (cat === 'bg') state.bgId = pickDifferent(BACKGROUNDS, state.bgId).id;
+            if (cat === 'game') state.gameId = pickDifferent(GAMES, state.gameId).id;
+            SoundFX.playSelect();
+            GachaPhysics.nudgeBalls(0.65);
+            el.revealBurst.classList.remove('active');
+            syncUI();
+          });
+        });
+      }
+
+      function pickDifferent(list, currentId) {
+        const filtered = list.filter(x => x.id !== currentId);
+        const pool = filtered.length > 0 ? filtered : list;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      /* ==========================================================
+         8. 게임 이름 & 캔바 코드용 프롬프트 자동 생성 + UI 동기화
+      ========================================================== */
+      function buildGameData() {
+        const hero = HEROES.find(h => h.id === state.heroId) || null;
+        const bg = BACKGROUNDS.find(b => b.id === state.bgId) || null;
+        const game = GAMES.find(g => g.id === state.gameId) || null;
+
+        if (!hero || !bg || !game) {
+          return { hero, bg, game, style: null, title: null, prompt: '' };
+        }
+
+        const title = game.makeTitle(bg, hero);
+        const bgDescription = `${bg.mood}${hasBatchim(bg.mood) ? '이야' : '야'}`;
+        const gameRule = game.makeRule(bg, hero);
+        const style = getCurrentStyle();
+        const missionText = state.currentMission
+          ? ` 그리고 ${state.currentMission.text}`
+          : '';
+
+        const prompt =
+          `'${title}' 게임을 만들어 줘. ` +
+          `${style.prompt} ` +
+          `주인공은 ${hero.trait}이고, 배경은 ${bgDescription}. ` +
+          `${gameRule}. ` +
+          `${game.controlsAndEnd} ` +
+          `게임 시작 버튼, 점수 표시, 게임 종료 화면, 다시 하기 버튼도 이 화면 스타일에 맞춰 넣어 줘. ` +
+          `키보드와 태블릿·스마트폰 터치 화면에서 모두 플레이할 수 있고 모든 안내는 쉬운 한국어로 적어 줘.` +
+          missionText;
+
+        return { hero, bg, game, style, title, prompt };
+      }
+
+      function getCurrentStyle() {
+        return VISUAL_STYLES.find(s => s.id === state.styleId) || VISUAL_STYLES[0];
+      }
+
+      function highlightPromptBox() {
+        el.promptInnerBox.classList.remove('prompt-updated');
+        void el.promptInnerBox.offsetWidth;
+        el.promptInnerBox.classList.add('prompt-updated');
+        el.promptOutput.scrollTop = el.promptOutput.scrollHeight;
+      }
+
+      function syncUI() {
+        const { hero, bg, game, title, prompt } = buildGameData();
+        const style = getCurrentStyle();
+
+        document.querySelectorAll('.choice-card').forEach(card => {
+          const type = card.dataset.type;
+          const id = card.dataset.id;
+          const isSelected =
+            (type === 'hero' && id === state.heroId) ||
+            (type === 'bg' && id === state.bgId) ||
+            (type === 'game' && id === state.gameId);
+
+          card.classList.toggle('selected', isSelected);
+          card.classList.toggle('selected-sky', isSelected && type === 'bg');
+          card.classList.toggle('selected-purple', isSelected && type === 'game');
+          card.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        });
+
+        el.resHeroIcon.textContent = hero ? hero.icon : '❓';
+        el.resHeroName.textContent = hero ? hero.name : '골라주세요';
+        el.resBgIcon.textContent = bg ? bg.icon : '❓';
+        el.resBgName.textContent = bg ? bg.name : '골라주세요';
+        el.resGameIcon.textContent = game ? game.icon : '❓';
+        el.resGameName.textContent = game ? game.shortName : '골라주세요';
+
+        if (title) {
+          el.selectedGameTitle.textContent = title;
+          el.promptOutput.value = prompt;
+          el.promptSubtitle.textContent = state.currentMission
+            ? `🎨 ${style.short} · 🚀 미션 추가 완료!`
+            : `🎨 ${style.short} · 완성된 주문을 복사해서 캔바 코드에 붙여 넣어요!`;
+        } else {
+          el.selectedGameTitle.textContent = '주인공·배경·게임 종류를 골라 보세요!';
+          el.promptOutput.value = '왼쪽 가챠 손잡이를 돌리거나, 오른쪽에서 주인공 · 배경 · 게임 종류를 모두 선택하면 나만의 게임 주문이 자동으로 완성돼요!';
+          el.promptSubtitle.textContent = '주인공, 배경, 게임 종류를 모두 고르면 주문이 완성돼요!';
+        }
+      }
+
+      /* ==========================================================
+         9. 클립보드 복사 기능 (iFrame 안전 execCommand + 직접 선택 폴백)
+      ========================================================== */
+      function copyTextSafely(text, onSuccess, onFallbackSelect) {
+        if (!text || !text.trim()) return;
+
+        let copied = false;
+        try {
+          const tempArea = document.createElement('textarea');
+          tempArea.value = text;
+          tempArea.setAttribute('readonly', '');
+          tempArea.style.position = 'fixed';
+          tempArea.style.top = '-9999px';
+          tempArea.style.left = '-9999px';
+          document.body.appendChild(tempArea);
+          tempArea.select();
+          tempArea.setSelectionRange(0, tempArea.value.length);
+          copied = document.execCommand('copy');
+          document.body.removeChild(tempArea);
+        } catch (err) {
+          copied = false;
+        }
+
+        if (copied) {
+          onSuccess();
+          return;
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => onSuccess(),
+            () => onFallbackSelect()
+          );
+        } else {
+          onFallbackSelect();
+        }
+      }
+
+      el.copyPromptBtn.addEventListener('click', () => {
+        const { title, prompt } = buildGameData();
+        if (!title) {
+          showToast('먼저 주인공, 배경, 게임 종류를 모두 골라 주세요!');
+          return;
+        }
+
+        copyTextSafely(
+          prompt,
+          () => {
+            SoundFX.playCopySuccess();
+            el.promptSubtitle.textContent = '✅ 복사 완료! 이제 캔바 코드에 붙여넣으세요!';
+            showToast('🎉 복사 완료! 이제 캔바 코드에 붙여넣으세요!');
+            const rect = el.copyPromptBtn.getBoundingClientRect();
+            spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, 14);
+          },
+          () => {
+            el.promptOutput.focus();
+            el.promptOutput.select();
+            showToast('글자가 선택되었어요! 복사하기를 눌러 캔바에 붙여넣어 주세요!');
+          }
+        );
+      });
+
+      el.promptOutput.addEventListener('click', () => {
+        el.promptOutput.select();
+      });
+
+      /* ==========================================================
+         10. 대형 가챠 유리 돔 2D 물리 엔진 (처음 정지 → 돌릴 때 뱅글뱅글 회전)
+      ========================================================== */
+      const GachaPhysics = (() => {
+        const canvas = el.gachaCanvas;
+        const ctx = canvas.getContext('2d');
+
+        let width = 340;
+        let height = 300;
+        let cx = 170;
+        let cy = 150;
+        let domeRx = 152;
+        let domeRy = 134;
+
+        let balls = [];
+        let vortexPower = 0;
+        let running = false;
+        let isAwake = false;
+        let calmFrames = 0;
+
+        const PALETTES = [
+          { top: '#ff6fb5', shade: '#db2777' },
+          { top: '#38bdf8', shade: '#0284c7' },
+          { top: '#facc15', shade: '#d97706' },
+          { top: '#a78bfa', shade: '#6d28d9' },
+          { top: '#4ade80', shade: '#16a34a' },
+          { top: '#fb923c', shade: '#ea580c' },
+          { top: '#f472b6', shade: '#be185d' },
+          { top: '#60a5fa', shade: '#2563eb' },
+          { top: '#c084fc', shade: '#7e22ce' },
+          { top: '#fde047', shade: '#ca8a04' }
+        ];
+
+        function settleQuietly(steps = 160) {
+          const prevVortex = vortexPower;
+          vortexPower = 0;
+          for (let s = 0; s < steps; s++) {
+            stepPhysics(true);
+          }
+          balls.forEach(b => {
+            b.vx = 0;
+            b.vy = 0;
+            b.vAngle = 0;
+          });
+          vortexPower = prevVortex;
+          isAwake = false;
+          calmFrames = 0;
+        }
+
+        function initBalls() {
+          balls = [];
+          const count = 24;
+          const r = Math.max(16, Math.min(24, width * 0.064));
+          for (let i = 0; i < count; i++) {
+            const p = PALETTES[i % PALETTES.length];
+            const col = i % 6;
+            const row = Math.floor(i / 6);
+            balls.push({
+              x: cx + (col - 2.5) * (r * 1.65) + (row % 2 === 0 ? -4 : 4),
+              y: cy + domeRy * 0.48 - row * (r * 1.45),
+              vx: 0,
+              vy: 0,
+              r: r + ((i % 3) - 1) * 0.8,
+              angle: (i * 0.72) % (Math.PI * 2),
+              vAngle: 0,
+              colorTop: p.top,
+              colorShade: p.shade
+            });
+          }
+          settleQuietly(180);
+        }
+
+        function resizeCanvas() {
+          const rect = el.gachaDome.getBoundingClientRect();
+          if (rect.width < 10 || rect.height < 10) return;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = rect.width;
+          height = rect.height;
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          cx = width / 2;
+          cy = height / 2;
+          domeRx = width * 0.465;
+          domeRy = height * 0.46;
+
+          const targetR = Math.max(16, Math.min(25, width * 0.065));
+          if (balls.length === 0) {
+            initBalls();
+          } else {
+            balls.forEach(b => {
+              b.r = targetR;
+              b.x = Math.min(width - b.r, Math.max(b.r, b.x));
+              b.y = Math.min(height - b.r, Math.max(b.r, b.y));
+            });
+            if (!isAwake && vortexPower <= 0.01) {
+              settleQuietly(90);
+            }
+          }
+          render();
+        }
+
+        function setSpinningPower(power) {
+          vortexPower = power;
+          if (power > 0.05) {
+            isAwake = true;
+            calmFrames = 0;
+            balls.forEach(b => {
+              const dx = b.x - cx;
+              const dy = b.y - cy;
+              const dist = Math.hypot(dx, dy) || 1;
+              const tangentX = -dy / dist;
+              const tangentY = dx / dist;
+              b.vx += tangentX * 8.5 + (Math.random() - 0.5) * 3;
+              b.vy += tangentY * 8.5 - 4.5;
+              b.vAngle += (Math.random() > 0.5 ? 1 : -1) * (0.22 + Math.random() * 0.18);
+            });
+          }
+        }
+
+        function nudgeBalls(strength = 1.0, touchX = cx, touchY = cy) {
+          isAwake = true;
+          calmFrames = 0;
+          balls.forEach(b => {
+            const dx = b.x - touchX;
+            const dy = b.y - touchY;
+            const d = Math.hypot(dx, dy) || 1;
+            const impulse = (d < 120 ? 10 : 4.5) * strength;
+            b.vx += (dx / d) * impulse + (Math.random() - 0.5) * 4 * strength;
+            b.vy += (dy / d) * impulse - 5.5 * strength;
+            b.vAngle += (Math.random() - 0.5) * 0.3;
+          });
+          SoundFX.playBallRattle(0.75 * strength);
+        }
+
+        function stepPhysics(silent = false) {
+          const gravity = 0.44;
+          const targetOrbit = Math.min(domeRx, domeRy) * 0.56;
+          let maxSpeed = 0;
+
+          for (let i = 0; i < balls.length; i++) {
+            const b = balls[i];
+
+            if (vortexPower > 0.05) {
+              const dx = b.x - cx;
+              const dy = b.y - cy;
+              const dist = Math.hypot(dx, dy) || 1;
+              const tangentX = -dy / dist;
+              const tangentY = dx / dist;
+              const radialX = dx / dist;
+              const radialY = dy / dist;
+
+              b.vx += tangentX * 2.15 * vortexPower;
+              b.vy += tangentY * 2.15 * vortexPower;
+
+              const radialPull = (targetOrbit - dist) * 0.018 * vortexPower;
+              b.vx += radialX * radialPull + (Math.random() - 0.5) * 1.1 * vortexPower;
+              b.vy += radialY * radialPull + (Math.random() - 0.5) * 1.1 * vortexPower;
+
+              b.vAngle += 0.09 * vortexPower;
+              b.vx *= 0.965;
+              b.vy *= 0.965;
+            } else {
+              b.vy += gravity;
+              b.vx *= 0.94;
+              b.vy *= 0.955;
+            }
+
+            const speed = Math.hypot(b.vx, b.vy);
+            if (speed > 16) {
+              b.vx = (b.vx / speed) * 16;
+              b.vy = (b.vy / speed) * 16;
+            }
+            if (speed > maxSpeed) maxSpeed = speed;
+
+            b.x += b.vx;
+            b.y += b.vy;
+            b.angle += b.vAngle;
+            b.vAngle *= vortexPower > 0.05 ? 0.96 : 0.88;
+
+            const effRx = Math.max(20, domeRx - b.r);
+            const effRy = Math.max(20, domeRy - b.r);
+            const nx = (b.x - cx) / effRx;
+            const ny = (b.y - cy) / effRy;
+            const ellipDist = Math.hypot(nx, ny);
+
+            if (ellipDist > 1) {
+              b.x = cx + (nx / ellipDist) * effRx;
+              b.y = cy + (ny / ellipDist) * effRy;
+
+              const normX = nx / ellipDist;
+              const normY = ny / ellipDist;
+              const dot = b.vx * normX + b.vy * normY;
+              if (dot > 0) {
+                const bounce = vortexPower > 0.05 ? 1.55 : 1.25;
+                b.vx -= bounce * dot * normX;
+                b.vy -= bounce * dot * normY;
+                b.vAngle += b.vx * 0.012;
+
+                if (!silent && dot > 3.2 && (vortexPower > 0.1 || speed > 5)) {
+                  SoundFX.playBallRattle(Math.min(1, dot / 11));
+                }
+              }
+            }
+          }
+
+          for (let iter = 0; iter < 3; iter++) {
+            for (let i = 0; i < balls.length; i++) {
+              for (let j = i + 1; j < balls.length; j++) {
+                const a = balls[i];
+                const b = balls[j];
+                const dx = b.x - a.x;
+                const dy = b.y - a.y;
+                const dist = Math.hypot(dx, dy) || 0.001;
+                const minDist = a.r + b.r;
+
+                if (dist < minDist) {
+                  const overlap = (minDist - dist) * 0.52;
+                  const nx = dx / dist;
+                  const ny = dy / dist;
+
+                  a.x -= nx * overlap;
+                  a.y -= ny * overlap;
+                  b.x += nx * overlap;
+                  b.y += ny * overlap;
+
+                  const rvx = b.vx - a.vx;
+                  const rvy = b.vy - a.vy;
+                  const velAlongNormal = rvx * nx + rvy * ny;
+
+                  if (velAlongNormal < 0) {
+                    const restitution = vortexPower > 0.05 ? 0.72 : 0.35;
+                    const impulse = -velAlongNormal * restitution;
+                    a.vx -= impulse * nx;
+                    a.vy -= impulse * ny;
+                    b.vx += impulse * nx;
+                    b.vy += impulse * ny;
+
+                    if (!silent && Math.abs(velAlongNormal) > 3.6 && vortexPower > 0.08) {
+                      SoundFX.playBallRattle(Math.min(1, Math.abs(velAlongNormal) / 12));
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          if (!silent && vortexPower <= 0.01) {
+            if (maxSpeed < 0.32) {
+              calmFrames++;
+              if (calmFrames > 32) {
+                balls.forEach(b => {
+                  b.vx = 0;
+                  b.vy = 0;
+                  b.vAngle = 0;
+                });
+                isAwake = false;
+                calmFrames = 0;
+              }
+            } else {
+              calmFrames = 0;
+            }
+          }
+        }
+
+        function drawCapsule(b) {
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(b.angle);
+
+          const r = b.r;
+
+          ctx.beginPath();
+          ctx.arc(2, 3, r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(76, 29, 149, 0.14)';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI);
+          ctx.closePath();
+          const botGrad = ctx.createLinearGradient(0, 0, 0, r);
+          botGrad.addColorStop(0, '#ffffff');
+          botGrad.addColorStop(1, '#dbeafe');
+          ctx.fillStyle = botGrad;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(0, 0, r, Math.PI, Math.PI * 2);
+          ctx.closePath();
+          const topGrad = ctx.createRadialGradient(-r * 0.3, -r * 0.4, r * 0.1, 0, 0, r);
+          topGrad.addColorStop(0, '#ffffff');
+          topGrad.addColorStop(0.28, b.colorTop);
+          topGrad.addColorStop(1, b.colorShade);
+          ctx.fillStyle = topGrad;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(-r + 1, 0);
+          ctx.lineTo(r - 1, 0);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.ellipse(-r * 0.34, -r * 0.38, r * 0.24, r * 0.13, -0.5, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+          ctx.fill();
+
+          ctx.restore();
+        }
+
+        function render() {
+          ctx.clearRect(0, 0, width, height);
+
+          const bgGlow = ctx.createRadialGradient(cx, cy + domeRy * 0.35, 10, cx, cy, domeRx);
+          bgGlow.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
+          bgGlow.addColorStop(1, 'rgba(139, 92, 246, 0.06)');
+          ctx.fillStyle = bgGlow;
+          ctx.fillRect(0, 0, width, height);
+
+          for (let i = 0; i < balls.length; i++) {
+            drawCapsule(balls[i]);
+          }
+        }
+
+        function loop() {
+          if (!running) return;
+          if (isAwake || vortexPower > 0.01) {
+            stepPhysics(false);
+            render();
+          }
+          requestAnimationFrame(loop);
+        }
+
+        function start() {
+          resizeCanvas();
+          render();
+          if (!running) {
+            running = true;
+            loop();
+          }
+        }
+
+        function handleDomePoke(clientX, clientY) {
+          const rect = canvas.getBoundingClientRect();
+          nudgeBalls(1.15, clientX - rect.left, clientY - rect.top);
+        }
+
+        el.gachaDome.addEventListener('mousedown', (e) => {
+          handleDomePoke(e.clientX, e.clientY);
+        });
+        el.gachaDome.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches[0]) {
+            handleDomePoke(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(() => resizeCanvas());
+          ro.observe(el.gachaDome);
+        }
+
+        return {
+          start,
+          resizeCanvas,
+          setSpinningPower,
+          nudgeBalls
+        };
+      })();
+
+      /* ==========================================================
+         11. 랜덤 가챠 뽑기 연출 (드르륵 손잡이 회전 + 회오리 + 캡슐 오픈)
+      ========================================================== */
+      const CAPSULE_COLORS = [
+        'linear-gradient(135deg, #ff7eb9 0%, #ec4899 100%)',
+        'linear-gradient(135deg, #56ccf2 0%, #0284c7 100%)',
+        'linear-gradient(135deg, #fde047 0%, #f59e0b 100%)',
+        'linear-gradient(135deg, #c084fc 0%, #7c3aed 100%)'
+      ];
+
+      let isDrawingMission = false;
+      let missionRollTimer = null;
+
+      function resetMission() {
+        if (missionRollTimer) {
+          clearInterval(missionRollTimer);
+          missionRollTimer = null;
+        }
+        isDrawingMission = false;
+        el.drawMissionBtn.disabled = false;
+        el.missionDisplayBox.classList.remove('mission-rolling');
+        state.currentMission = null;
+        el.missionIcon.textContent = '⭐';
+        el.missionText.textContent = '빨리 완성했다면 미션을 뽑아 추가해 보세요!';
+        el.copyMissionBtn.disabled = true;
+      }
+
+      function runGachaSpin() {
+        if (state.isSpinning) return;
+        state.isSpinning = true;
+
+        // 새 게임을 뽑을 때 이전 업그레이드 미션도 함께 초기화
+        resetMission();
+
+        el.revealBurst.classList.remove('active');
+        el.droppedCapsule.classList.remove('show', 'opening');
+        el.chuteEmptyText.style.display = 'block';
+        el.gachaDial.disabled = true;
+        el.reSpinBtn.disabled = true;
+        el.resetBtn.disabled = true;
+        el.gachaHintText.textContent = '드르르륵~ 캡슐이 뱅글뱅글 돌고 있어요!';
+
+        // 손잡이 회전 & 자판기 흔들림 시작
+        el.gachaDialStage.classList.add('is-turning');
+        el.gachaDial.classList.remove('turning');
+        void el.gachaDial.offsetWidth;
+        el.gachaDial.classList.add('turning');
+        el.gachaMachine.classList.add('shaking');
+
+        SoundFX.playCrank();
+        GachaPhysics.setSpinningPower(1.35);
+
+        // 랜덤 조합 결정 (화면 스타일도 함께 새로 뽑기)
+        const pickedHero = pickDifferent(HEROES, state.heroId);
+        const pickedBg = pickDifferent(BACKGROUNDS, state.bgId);
+        const pickedGame = pickDifferent(GAMES, state.gameId);
+        const pickedStyle = pickDifferent(VISUAL_STYLES, state.styleId);
+
+        // 1.35초 후 회전 종료 및 캡슐 배출
+        setTimeout(() => {
+          GachaPhysics.setSpinningPower(0);
+          el.gachaMachine.classList.remove('shaking');
+          el.gachaDialStage.classList.remove('is-turning');
+          el.gachaDial.classList.remove('turning');
+
+          el.chuteEmptyText.style.display = 'none';
+          el.capsuleTopHalf.style.background =
+            CAPSULE_COLORS[Math.floor(Math.random() * CAPSULE_COLORS.length)];
+          el.droppedCapsule.classList.add('show');
+          SoundFX.playChuteDrop();
+          el.gachaHintText.textContent = '캡슐이 톡! 열리고 있어요...';
+        }, 1350);
+
+        // 1.9초 후 캡슐 열림 & 결과 반영
+        setTimeout(() => {
+          el.droppedCapsule.classList.add('opening');
+          SoundFX.playCapsuleOpenFanfare();
+
+          state.heroId = pickedHero.id;
+          state.bgId = pickedBg.id;
+          state.gameId = pickedGame.id;
+          state.styleId = pickedStyle.id;
+          syncUI();
+          highlightPromptBox();
+
+          const { title } = buildGameData();
+          el.revealTitle.textContent = title;
+          el.revealHeroIcon.textContent = pickedHero.icon;
+          el.revealHeroName.textContent = pickedHero.name;
+          el.revealBgIcon.textContent = pickedBg.icon;
+          el.revealBgName.textContent = pickedBg.name;
+          el.revealGameIcon.textContent = pickedGame.icon;
+          el.revealGameName.textContent = pickedGame.shortName;
+
+          el.revealBurst.classList.add('active');
+          el.gachaHintText.textContent = '짠! 새로운 게임이 뽑혔어요!';
+
+          const rect = el.gachaMachine.getBoundingClientRect();
+          spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, 26);
+
+          state.isSpinning = false;
+          el.gachaDial.disabled = false;
+          el.reSpinBtn.disabled = false;
+          el.resetBtn.disabled = false;
+        }, 1900);
+      }
+
+      /* ==========================================================
+         12. 가챠 버튼, 다시 뽑기, 처음부터, 소리 토글 이벤트
+      ========================================================== */
+      el.gachaDial.addEventListener('click', runGachaSpin);
+      el.reSpinBtn.addEventListener('click', runGachaSpin);
+      el.revealAgainBtn.addEventListener('click', runGachaSpin);
+
+      el.closeRevealBtn.addEventListener('click', () => {
+        SoundFX.playSelect();
+        el.revealBurst.classList.remove('active');
+      });
+
+      el.resetBtn.addEventListener('click', () => {
+        if (state.isSpinning) return;
+        SoundFX.playSelect();
+        state.heroId = null;
+        state.bgId = null;
+        state.gameId = null;
+        state.styleId = pickDifferent(VISUAL_STYLES, state.styleId).id;
+        resetMission();
+        el.revealBurst.classList.remove('active');
+        el.droppedCapsule.classList.remove('show', 'opening');
+        el.chuteEmptyText.style.display = 'block';
+        el.gachaHintText.textContent = '손잡이를 눌러 뱅글뱅글 돌려 보세요!';
+        syncUI();
+        showToast('🔄 처음부터 다시 골라 보세요!');
+      });
+
+      el.soundToggleBtn.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        el.soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
+        el.soundLabel.textContent = state.soundEnabled ? '소리 켜짐' : '소리 꺼짐';
+        if (state.soundEnabled) {
+          SoundFX.playSelect();
+          showToast('🔊 효과음이 켜졌어요!');
+        } else {
+          showToast('🔇 효과음이 꺼졌어요!');
+        }
+      });
+
+      /* ==========================================================
+         13. 게임 업그레이드 미션 뽑기 → 상단 프롬프트 자동 재생성 & 복사
+      ========================================================== */
+      el.drawMissionBtn.addEventListener('click', () => {
+        if (isDrawingMission || state.isSpinning) return;
+        isDrawingMission = true;
+        el.drawMissionBtn.disabled = true;
+        el.missionDisplayBox.classList.add('mission-rolling');
+
+        let step = 0;
+        const maxSteps = 12;
+        missionRollTimer = setInterval(() => {
+          const temp = UPGRADE_MISSIONS[Math.floor(Math.random() * UPGRADE_MISSIONS.length)];
+          el.missionIcon.textContent = temp.icon;
+          el.missionText.textContent = temp.text;
+          SoundFX.playTick();
+          step++;
+
+          if (step >= maxSteps) {
+            clearInterval(missionRollTimer);
+            missionRollTimer = null;
+            const missionPool = state.currentMission
+              ? UPGRADE_MISSIONS.filter(m => m.text !== state.currentMission.text)
+              : UPGRADE_MISSIONS;
+            const finalMission = missionPool[Math.floor(Math.random() * missionPool.length)];
+            state.currentMission = finalMission;
+            el.missionIcon.textContent = finalMission.icon;
+            el.missionText.textContent = finalMission.text;
+            el.missionDisplayBox.classList.remove('mission-rolling');
+            el.copyMissionBtn.disabled = false;
+            el.drawMissionBtn.disabled = false;
+            isDrawingMission = false;
+
+            // 뽑힌 업그레이드 미션을 포함해 상단 프롬프트 다시 생성
+            syncUI();
+            if (buildGameData().title) {
+              highlightPromptBox();
+              showToast('🚀 미션 추가 완료! 상단 게임 주문이 새로 만들어졌어요!');
+            } else {
+              showToast('🎁 미션이 뽑혔어요! 게임을 고르면 주문에 자동으로 들어가요!');
+            }
+
+            SoundFX.playCopySuccess();
+            const rect = el.drawMissionBtn.getBoundingClientRect();
+            spawnSparkles(rect.left + rect.width / 2, rect.top, 10);
+          }
+        }, 70);
+      });
+
+      el.copyMissionBtn.addEventListener('click', () => {
+        if (!state.currentMission) return;
+        copyTextSafely(
+          state.currentMission.text,
+          () => {
+            SoundFX.playCopySuccess();
+            showToast('🚀 업그레이드 미션 복사 완료! 캔바 코드에 붙여넣어 보세요!');
+          },
+          () => {
+            showToast(`직접 입력해 보세요: "${state.currentMission.text}"`);
+          }
+        );
+      });
+
+      /* ==========================================================
+         14. 초기화 (window.onload 이후 가챠 물리 애니메이션 시작)
+      ========================================================== */
+      function initApp() {
+        try {
+          renderChoiceCards();
+          syncUI();
+          GachaPhysics.start();
+        } catch (err) {
+          console.error('초기화 오류:', err);
+        }
+      }
+
+      if (document.readyState === 'complete') {
+        initApp();
+      } else {
+        window.onload = initApp;
+      }
+    })();
+  </script>
+</body>
+</html>
