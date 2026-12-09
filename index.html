@@ -54,15 +54,213 @@
       background-size: 22px 22px;
     }
 
-    /* 태블릿·PC 한 화면 고정 레이아웃 (가로 768px & 세로 620px 이상) */
-    @media (min-width: 768px) and (min-height: 620px) {
-      body {
-        height: 100dvh;
-        overflow: hidden;
+    /* =========================================
+       화면 배치
+       · 스마트폰(~767px): 지금처럼 위에서 아래로 1열, 페이지 스크롤
+       · 태블릿·PC(768px~): 왼쪽 가챠 자판기 / 오른쪽 선택 카드 2분할
+       · 세로가 짧아도 요소를 눌러 담지 않는다. 내용이 넘치면 페이지가 스크롤된다.
+    ========================================= */
+    .app-shell {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 8px 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .app-prompt,
+    .app-header,
+    .app-footer {
+      flex: 0 0 auto;
+    }
+    .app-main {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .app-side {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    /* 오른쪽 선택 카드는 내용 높이를 지킨다 (겹침 방지의 핵심) */
+    .side-card {
+      flex: 0 0 auto;
+      min-width: 0;
+    }
+    /* 선택 카드 그리드: 행은 내용 높이를 지키고 남는 높이만 나눠 갖는다 */
+    .choice-grid {
+      display: grid;
+      gap: 4px;
+      flex: 1 1 auto;
+      align-content: stretch;
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        padding: 10px 14px 16px;
+        gap: 10px;
       }
-      .tablet-fit-shell {
-        height: 100dvh;
-        overflow: hidden;
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        min-height: 100dvh;
+        padding: 10px 14px 14px;
+      }
+      /* 2분할: 왼쪽 가챠 / 오른쪽 선택 카드 */
+      .app-main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: stretch;
+        gap: 12px;
+        flex: 1 1 auto;
+      }
+      .app-footer {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        align-items: stretch;
+        gap: 10px;
+      }
+      .gacha-col {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .gacha-machine-shell {
+        flex: 1 1 auto;
+      }
+    }
+
+    /* =========================================
+       세로가 짧은 PC·가로 태블릿(높이 935px 이하):
+       요소를 줄여 한 화면에 담는다 (겹침 대신 컴팩트)
+    ========================================= */
+    @media (min-width: 768px) and (max-height: 935px) {
+      .app-shell {
+        padding: 6px 12px 8px;
+        gap: 6px;
+      }
+      .app-shell .app-header h1 {
+        font-size: 17px;
+      }
+      .app-shell .app-header p {
+        display: none;
+      }
+      .app-shell .app-prompt {
+        padding: 6px 12px;
+      }
+      .app-shell .app-prompt h2 {
+        font-size: 15px;
+      }
+      .app-shell #promptSubtitle {
+        display: none;
+      }
+      .app-shell .app-prompt .mb-2 {
+        margin-bottom: 4px;
+      }
+      .app-shell #promptOutput {
+        height: 44px;
+        font-size: 12.5px;
+        line-height: 1.35;
+      }
+      .app-shell .app-main {
+        gap: 10px;
+      }
+      .app-shell .side-card {
+        padding: 3px 6px;
+      }
+      .app-shell .side-card > div:first-child {
+        margin-bottom: 2px;
+      }
+      .app-shell .side-card h3 {
+        font-size: 11px;
+      }
+      .app-shell .side-card [data-random-cat] {
+        padding: 0 4px;
+        font-size: 10px;
+      }
+      .app-shell .choice-card {
+        min-height: 36px;
+        padding: 2px;
+        gap: 0;
+        border-radius: 11px;
+      }
+      .app-shell .choice-card > span:nth-child(2) {
+        font-size: 16px;
+      }
+      .app-shell .choice-card > span:nth-child(3) {
+        font-size: 9.5px;
+        line-height: 1.05;
+      }
+      .app-shell #gameGrid .choice-card {
+        min-height: 28px;
+      }
+      .app-shell .app-side {
+        gap: 6px;
+      }
+      .app-shell .app-footer > section {
+        padding-top: 3px;
+        padding-bottom: 3px;
+      }
+      .gacha-marquee {
+        padding: 2px 6px;
+      }
+      .gacha-title-main {
+        font-size: 11px;
+      }
+      .gacha-title-sub {
+        font-size: 9px;
+      }
+      .gacha-panel {
+        padding: 5px 8px 4px;
+      }
+      .gacha-coin-slot {
+        width: 46px;
+        height: 50px;
+      }
+      .gacha-chute {
+        width: 64px;
+        height: 54px;
+      }
+      .gacha-dial-stage {
+        --dial-size: 88px;
+      }
+      .gacha-dial-bar {
+        height: 21px;
+        font-size: 10.5px;
+      }
+      .gacha-dome-wrap {
+        min-height: 170px;
+      }
+    }
+
+    /* 폭이 좁은 태블릿(768~900px): 게임 이름이 잘리지 않게 살짝 좁힌다 */
+    @media (min-width: 768px) and (max-width: 900px) {
+      .app-shell #gameGrid .choice-card {
+        gap: 2px !important;
+        padding-left: 3px !important;
+        padding-right: 3px !important;
+      }
+      .app-shell #gameGrid .choice-card > span:nth-child(2) {
+        font-size: 13px;
+      }
+      .app-shell #gameGrid .choice-card > span:nth-child(3) {
+        font-size: 9.5px;
+        letter-spacing: -0.03em;
+      }
+    }
+
+    /* 768~819px처럼 폭이 아주 좁은 태블릿은 게임 종류를 3열로 */
+    @media (min-width: 768px) and (max-width: 819px) {
+      .app-shell #gameGrid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .app-shell #gameGrid .choice-card > span:nth-child(3) {
+        font-size: 10.5px;
+        letter-spacing: -0.02em;
       }
     }
 
@@ -195,16 +393,56 @@
     }
 
     /* =========================================
-       왼쪽 대형 3D 장난감 가챠 자판기
+       실제 일본 가샤폰(ガシャポン) 자판기 본체
     ========================================= */
     .gacha-machine-shell {
-      border-radius: 28px;
-      background: linear-gradient(180deg, #f472b6 0%, #ec4899 42%, #8b5cf6 100%);
-      border: 4px solid #ffffff;
+      position: relative;
+      border-radius: 30px 30px 26px 26px;
+      background:
+        linear-gradient(180deg, #ffffff 0%, #fffdfb 26%, #fdf6ff 64%, #f3e8ff 100%);
+      border: 3px solid #ffffff;
       box-shadow:
-        0 12px 26px rgba(124, 58, 237, 0.25),
-        0 6px 0 #6d28d9,
-        inset 0 4px 12px rgba(255, 255, 255, 0.45);
+        0 16px 30px rgba(109, 40, 217, 0.16),
+        0 8px 0 #ddd6fe,
+        inset 0 2px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    /* 상단 간판(마퀴) */
+    .gacha-marquee {
+      padding: 4px 8px;
+      border-radius: 15px;
+      background: linear-gradient(180deg, #ff9ecd 0%, #f472b6 55%, #db2777 100%);
+      border: 2px solid #ffffff;
+      box-shadow: 0 3px 0 #be185d, inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .gacha-title-plate {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 12px 3px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #fffdf3 0%, #ffeaa0 100%);
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 0 rgba(180, 83, 9, 0.45), inset 0 1px 0 #ffffff;
+      line-height: 1;
+    }
+
+    .gacha-title-main {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: #b91c1c;
+      text-shadow: 0 1px 0 #ffffff;
+    }
+
+    .gacha-title-sub {
+      margin-top: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #7c2d12;
+      white-space: nowrap;
     }
 
     .gacha-machine-shell.shaking {
@@ -248,18 +486,50 @@
     .gacha-dome-wrap {
       position: relative;
       width: 100%;
-      max-width: 430px;
+      max-width: 420px;
       height: 100%;
-      min-height: 210px;
-      border-radius: 46% 46% 36% 36% / 44% 44% 34% 34%;
-      background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.92) 0%, rgba(224, 242, 254, 0.65) 45%, rgba(243, 232, 255, 0.72) 100%);
+      max-height: 520px;
+      min-height: 200px;
+      border-radius: 48% 48% 40% 40% / 45% 45% 38% 38%;
+      background: radial-gradient(circle at 34% 22%, rgba(255, 255, 255, 0.95) 0%, rgba(226, 242, 254, 0.55) 46%, rgba(243, 232, 255, 0.68) 100%);
       border: 5px solid #ffffff;
       box-shadow:
-        inset 0 12px 24px rgba(255, 255, 255, 0.9),
-        inset 0 -14px 24px rgba(109, 40, 217, 0.16),
-        0 8px 18px rgba(76, 29, 149, 0.22);
+        inset 0 14px 26px rgba(255, 255, 255, 0.95),
+        inset 0 -16px 26px rgba(109, 40, 217, 0.14),
+        inset 0 0 0 2px rgba(186, 230, 253, 0.5),
+        0 10px 20px rgba(76, 29, 149, 0.2);
       overflow: hidden;
       cursor: pointer;
+    }
+
+    /* 돔을 받치는 금속 고리 */
+    .gacha-collar {
+      height: 13px;
+      margin-top: -7px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffffff 0%, #eef2f7 45%, #cbd5e1 100%);
+      border: 2px solid #ffffff;
+      box-shadow:
+        0 3px 7px rgba(76, 29, 149, 0.18),
+        inset 0 1px 0 #ffffff;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* 가샤폰 조작 패널 (동전 · 손잡이 · 배출구) */
+    .gacha-panel {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      padding: 8px 10px 6px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #f7f4ff 100%);
+      border: 2px solid #ede9fe;
+      box-shadow:
+        inset 0 2px 0 #ffffff,
+        0 3px 0 #ddd6fe;
     }
 
     .gacha-dome-gloss {
@@ -289,39 +559,55 @@
 
     #gachaCanvas {
       display: block;
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
     }
 
-    /* 왼쪽 장식 코인 투입구 */
+    /* 스마트폰에서는 지금처럼 큰 유리 돔 */
+    @media (max-width: 767px) {
+      .gacha-dome-wrap {
+        height: auto;
+        aspect-ratio: 1 / 0.86;
+        min-height: 220px;
+      }
+    }
+
+    /* 왼쪽 동전 투입구 (실제 가샤폰의 은색 코인 플레이트) */
     .gacha-coin-slot {
-      width: 58px;
-      height: 62px;
-      border-radius: 16px;
-      background: linear-gradient(180deg, #fef9c3 0%, #fde047 100%);
-      border: 3px solid #ffffff;
-      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.8), 0 4px 0 #b45309;
+      width: 54px;
+      height: 58px;
+      border-radius: 13px;
+      background: linear-gradient(180deg, #fbfdff 0%, #e8eef6 58%, #dbe3ee 100%);
+      border: 2.5px solid #ffffff;
+      box-shadow:
+        inset 0 2px 4px rgba(15, 23, 42, 0.1),
+        inset 0 -3px 5px rgba(148, 163, 184, 0.35),
+        0 3px 0 #cbd5e1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .coin-slit {
-      width: 9px;
-      height: 26px;
-      border-radius: 999px;
-      background: #4c1d95;
-      border: 2px solid #f59e0b;
-      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55);
+      width: 5px;
+      height: 21px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
+      box-shadow:
+        inset 0 2px 3px rgba(0, 0, 0, 0.75),
+        0 0 0 1px rgba(148, 163, 184, 0.55);
     }
 
-    /* 중앙 대형 3D 가챠 손잡이 (돌려요 버튼) */
+    /* 중앙 가샤폰 손잡이 (빨간 그립을 돌리면 실제로 회전) */
     .gacha-dial-stage {
+      --dial-size: 110px;
       position: relative;
-      width: 116px;
-      height: 116px;
+      width: var(--dial-size);
+      height: var(--dial-size);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -347,30 +633,48 @@
 
     .gacha-dial {
       position: relative;
-      width: 98px;
-      height: 98px;
+      width: calc(var(--dial-size) - 14px);
+      height: calc(var(--dial-size) - 14px);
       border-radius: 999px;
-      background: radial-gradient(circle at 30% 25%, #fffbeb 0%, #fde047 42%, #f59e0b 100%);
-      border: 4px solid #ffffff;
+      background:
+        radial-gradient(circle at 34% 26%, #ffffff 0%, #f8fafc 34%, #e2e8f0 72%, #c3cddb 100%);
+      border: 3px solid #ffffff;
       box-shadow:
-        0 6px 0 #b45309,
-        0 10px 18px rgba(76, 29, 149, 0.35),
-        inset 0 4px 8px rgba(255, 255, 255, 0.8);
+        0 5px 0 #94a3b8,
+        0 9px 16px rgba(51, 65, 85, 0.28),
+        inset 0 3px 6px rgba(255, 255, 255, 0.95),
+        inset 0 -5px 9px rgba(148, 163, 184, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       transition: transform 0.14s ease, box-shadow 0.14s ease;
       padding: 0;
+      z-index: 3;
+    }
+
+    /* 손잡이 상단 방향 표시 (회전이 눈에 보이게) */
+    .gacha-dial::before {
+      content: '';
+      position: absolute;
+      top: 5px;
+      left: 50%;
+      width: 9px;
+      height: 9px;
+      margin-left: -4.5px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 30%, #fda4af 0%, #e11d48 70%, #9f1239 100%);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.7);
+      pointer-events: none;
     }
 
     .gacha-dial:hover:not(:disabled) {
-      transform: scale(1.06);
+      transform: scale(1.05);
     }
 
     .gacha-dial:active:not(:disabled) {
       transform: scale(0.96) translateY(3px);
-      box-shadow: 0 2px 0 #b45309, 0 4px 8px rgba(76, 29, 149, 0.3);
+      box-shadow: 0 2px 0 #94a3b8, 0 4px 8px rgba(51, 65, 85, 0.3);
     }
 
     .gacha-dial.turning {
@@ -386,36 +690,63 @@
       100% { transform: rotate(720deg) scale(1); }
     }
 
+    /* 빨간 플라스틱 그립 (돌리는 손잡이) */
     .gacha-dial-bar {
-      width: 104%;
-      height: 36px;
+      width: 94%;
+      height: 26px;
       border-radius: 999px;
-      background: linear-gradient(180deg, #ff7eb9 0%, #ec4899 100%);
-      border: 3px solid #ffffff;
-      box-shadow: 0 3px 0 #9d174d, 0 4px 8px rgba(0, 0, 0, 0.18);
+      background: linear-gradient(180deg, #ff809f 0%, #f43f5e 52%, #be123c 100%);
+      border: 2.5px solid #ffffff;
+      box-shadow:
+        0 3px 0 #881337,
+        0 4px 9px rgba(0, 0, 0, 0.2),
+        inset 0 2px 3px rgba(255, 255, 255, 0.55);
       color: #ffffff;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 12px;
       letter-spacing: -0.02em;
       display: flex;
       align-items: center;
       justify-content: center;
-      text-shadow: 0 1px 2px rgba(131, 24, 67, 0.65);
+      gap: 2px;
+      text-shadow: 0 1px 2px rgba(136, 19, 55, 0.65);
+      position: relative;
+      z-index: 2;
     }
 
-    /* 오른쪽 캡슐 배출구 */
+    /* 세로가 짧은 화면에서는 손잡이를 조금 줄인다 */
+    @media (max-height: 820px) {
+      .gacha-dial-stage { --dial-size: 96px; }
+      .gacha-dial-bar { height: 23px; font-size: 11px; }
+    }
+
+    /* 오른쪽 캡슐 배출구 (투명 덮개가 달린 실제 가샤폰 출구) */
     .gacha-chute {
       position: relative;
-      width: 70px;
+      width: 72px;
       height: 62px;
-      border-radius: 16px;
-      background: linear-gradient(180deg, #2e1065 0%, #4c1d95 100%);
-      border: 3px solid #ffffff;
-      box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.55), 0 4px 0 #5b21b6;
+      border-radius: 12px 12px 18px 18px;
+      background: linear-gradient(180deg, #1e1b3a 0%, #2e1065 58%, #3b1d7a 100%);
+      border: 2.5px solid #ffffff;
+      box-shadow:
+        inset 0 9px 16px rgba(0, 0, 0, 0.62),
+        0 3px 0 #cbd5e1;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
+    }
+
+    /* 배출구 앞의 투명 플라스틱 덮개 */
+    .gacha-chute::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 10px 10px 16px 16px;
+      background: linear-gradient(158deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.06) 34%, rgba(186, 230, 253, 0.18) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 2px rgba(255, 255, 255, 0.4);
+      pointer-events: none;
+      z-index: 3;
     }
 
     .dropped-capsule {
@@ -423,6 +754,7 @@
       width: 40px;
       height: 40px;
       display: none;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
     }
 
     .dropped-capsule.show {
@@ -436,38 +768,72 @@
       100% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
     }
 
+    /* 투명 반구 + 안쪽에 비치는 장난감 */
     .capsule-top {
       position: absolute;
       top: 0;
       left: 0;
       width: 40px;
-      height: 20px;
+      height: 21px;
       border-radius: 20px 20px 0 0;
-      border: 2.5px solid #ffffff;
-      border-bottom: 1.5px solid #ffffff;
-      background: linear-gradient(135deg, #ff7eb9 0%, #ec4899 100%);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.75);
+      background: radial-gradient(circle at 36% 26%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.4) 30%, rgba(203, 235, 255, 0.34) 68%, rgba(165, 214, 247, 0.52) 100%);
+      overflow: hidden;
       transition: transform 0.35s ease, opacity 0.35s ease;
     }
 
+    .capsule-toy {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      font-size: 12px;
+      line-height: 1;
+      opacity: 0.9;
+      transition: transform 0.35s ease, opacity 0.3s ease;
+    }
+
+    /* 불투명 파스텔 반구 */
     .capsule-bottom {
       position: absolute;
       bottom: 0;
       left: 0;
       width: 40px;
-      height: 20px;
+      height: 21px;
       border-radius: 0 0 20px 20px;
-      border: 2.5px solid #ffffff;
-      border-top: 1.5px solid #e9d5ff;
-      background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+      border: 2px solid #ffffff;
+      border-top: 1px solid rgba(255, 255, 255, 0.9);
+      background: linear-gradient(180deg, #ff9ec7 0%, #ec4899 55%, #be185d 100%);
+      box-shadow: inset -3px -4px 6px rgba(0, 0, 0, 0.16), inset 3px 2px 4px rgba(255, 255, 255, 0.5);
       transition: transform 0.35s ease, opacity 0.35s ease;
     }
 
+    /* 두 반구가 맞물리는 이음새 고리 */
+    .dropped-capsule::after {
+      content: '';
+      position: absolute;
+      left: -1px;
+      right: -1px;
+      top: 18px;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffffff 0%, #eef2f7 50%, #cbd5e1 100%);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+      z-index: 2;
+    }
+
     .dropped-capsule.opening .capsule-top {
-      transform: translateY(-10px) rotate(-25deg);
+      transform: translateY(-11px) rotate(-24deg);
     }
 
     .dropped-capsule.opening .capsule-bottom {
-      transform: translateY(8px) rotate(18deg);
+      transform: translateY(8px) rotate(16deg);
+    }
+
+    .dropped-capsule.opening .capsule-toy {
+      opacity: 0;
+      transform: translate(-50%, -140%) scale(1.35);
     }
 
     /* 캡슐 열림 축하 팝업 */
@@ -484,6 +850,8 @@
       justify-content: center;
       text-align: center;
       padding: 14px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
       z-index: 20;
       opacity: 0;
       pointer-events: none;
@@ -650,12 +1018,12 @@
   <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
 
   <!-- 메인 컨테이너 (태블릿·PC에서 100dvh 한 화면 자동 맞춤) -->
-  <div class="tablet-fit-shell max-w-[1440px] mx-auto px-2.5 sm:px-4 py-2 flex flex-col gap-2">
+  <div class="app-shell">
 
     <!-- ==========================================================
          1. 초슬림 상단 타이틀 바
     ========================================================== -->
-    <header class="shrink-0 flex items-center justify-between gap-2 px-1">
+    <header class="app-header flex items-center justify-between gap-2 px-1">
       <div class="flex items-center gap-2 min-w-0">
         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-pink-400 via-purple-500 to-sky-400 border-2 border-white shadow-md flex items-center justify-center text-xl shrink-0">
           🕹️
@@ -685,7 +1053,7 @@
     <!-- ==========================================================
          2. 상단 보라색 프롬프트 카드 (나만의 게임주문)
     ========================================================== -->
-    <section class="shrink-0 prompt-hero-card px-3.5 sm:px-5 py-2.5">
+    <section class="app-prompt prompt-hero-card px-3.5 sm:px-5 py-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div class="min-w-0">
           <h2 class="text-base sm:text-lg lg:text-xl font-bold text-white flex items-center gap-1.5 leading-tight drop-shadow-sm">
@@ -731,31 +1099,32 @@
             - 왼쪽: 대형 3D 장난감 가챠 자판기
             - 오른쪽: 선택 결과 요약 바 + 직접 선택 버튼 (주인공/배경/게임종류 12종)
     ========================================================== -->
-    <main class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-2.5 items-stretch">
+    <main class="app-main">
 
-      <!-- [왼쪽 50% (md:col-span-6)] 대형 3D 장난감 가챠 자판기 -->
-      <section class="md:col-span-6 min-h-0 flex flex-col">
-        <div id="gachaMachine" class="gacha-machine-shell p-2.5 sm:p-3.5 flex-1 min-h-0 flex flex-col justify-between items-center relative overflow-hidden">
+      <!-- [왼쪽] 실제 일본 가샤폰 자판기 -->
+      <section class="gacha-col">
+        <div id="gachaMachine" class="gacha-machine-shell p-2 sm:p-3 flex flex-col items-center relative overflow-hidden">
 
-          <!-- 상단 오락실 전구 & 라벨 -->
-          <div class="shrink-0 w-full flex items-center justify-between px-1 mb-1">
-            <div class="flex items-center gap-1.5">
+          <!-- 상단 간판(마퀴) -->
+          <div class="gacha-marquee shrink-0 w-full flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1">
               <span class="arcade-bulb"></span>
               <span class="arcade-bulb"></span>
               <span class="arcade-bulb"></span>
             </div>
-            <div class="px-3.5 py-0.5 rounded-full bg-yellow-300 border-2 border-white shadow text-purple-950 font-bold text-xs tracking-wide">
-              ⭐ AI 게임 랜덤 가챠 ⭐
+            <div class="gacha-title-plate min-w-0">
+              <span class="gacha-title-main">가샤폰</span>
+              <span class="gacha-title-sub">AI 게임 랜덤 뽑기</span>
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1">
               <span class="arcade-bulb"></span>
               <span class="arcade-bulb"></span>
               <span class="arcade-bulb"></span>
             </div>
           </div>
 
-          <!-- 대형 투명 가챠 유리 돔 (남은 세로 공간 최대 활용) -->
-          <div class="flex-1 min-h-0 w-full flex items-center justify-center py-0.5">
+          <!-- 대형 투명 가챠 유리 돔 -->
+          <div class="flex-1 min-h-0 w-full flex items-center justify-center py-1">
             <div id="gachaDome" class="gacha-dome-wrap" title="유리 돔을 톡톡 눌러 캡슐을 흔들어 보세요!">
               <div class="gacha-dome-gloss"></div>
               <div class="gacha-dome-gloss-2"></div>
@@ -766,11 +1135,11 @@
             </div>
           </div>
 
-          <!-- 자판기 중앙 장식 바 -->
-          <div class="shrink-0 w-full max-w-[440px] h-2 rounded-full bg-gradient-to-r from-yellow-300 via-sky-300 to-pink-300 border border-white shadow my-1.5"></div>
+          <!-- 돔 받침 고리 -->
+          <div class="gacha-collar shrink-0 w-full max-w-[440px]"></div>
 
-          <!-- 하단 조작부: 무료 코인 투입구 + 중앙 대형 돌리기 손잡이 + 캡슐 배출구 -->
-          <div class="shrink-0 w-full max-w-[460px] flex items-center justify-between gap-2 sm:gap-4 px-1 sm:px-2">
+          <!-- 조작 패널: 동전 투입구 · 돌리는 손잡이 · 캡슐 배출구 -->
+          <div class="gacha-panel mt-1">
 
             <!-- 왼쪽: 장식용 코인 투입구 -->
             <div class="flex flex-col items-center gap-0.5">
@@ -778,7 +1147,7 @@
                 <div class="coin-slit"></div>
                 <span class="text-[9px] font-bold text-purple-900 leading-none">FREE ⭐</span>
               </div>
-              <span class="text-[10px] font-bold text-yellow-200 drop-shadow leading-none">무료 뽑기</span>
+              <span class="text-[10px] font-bold text-purple-700 leading-none">무료 뽑기</span>
             </div>
 
             <!-- 중앙: 대형 3D 가챠 손잡이 (돌려요 버튼) -->
@@ -789,7 +1158,7 @@
                   <div class="gacha-dial-bar">↻ 돌려요!</div>
                 </button>
               </div>
-              <span id="gachaHintText" class="text-[11px] sm:text-xs font-bold text-white mt-0.5 drop-shadow-sm text-center leading-tight">
+              <span id="gachaHintText" class="text-[11px] sm:text-xs font-bold text-purple-900 mt-0.5 text-center leading-tight">
                 손잡이를 눌러 뱅글뱅글 돌려 보세요!
               </span>
             </div>
@@ -799,11 +1168,11 @@
               <div class="gacha-chute">
                 <span id="chuteEmptyText" class="text-[10px] font-bold text-purple-200/75">배출구</span>
                 <div id="droppedCapsule" class="dropped-capsule">
-                  <div id="capsuleTopHalf" class="capsule-top"></div>
-                  <div class="capsule-bottom"></div>
+                  <div id="capsuleTopHalf" class="capsule-top"><span class="capsule-toy">⭐</span></div>
+                  <div id="capsuleBottomHalf" class="capsule-bottom"></div>
                 </div>
               </div>
-              <span class="text-[10px] font-bold text-yellow-200 drop-shadow leading-none">캡슐 톡!</span>
+              <span class="text-[10px] font-bold text-purple-700 leading-none">캡슐 톡!</span>
             </div>
 
           </div>
@@ -845,11 +1214,11 @@
         </div>
       </section>
 
-      <!-- [오른쪽 50% (md:col-span-6)] 현재 선택 결과 요약 + 직접 선택 버튼 (자동 높이 맞춤) -->
-      <section class="md:col-span-6 min-h-0 flex flex-col gap-1.5">
+      <!-- [오른쪽] 현재 선택 결과 요약 + 직접 선택 버튼 -->
+      <section class="app-side">
 
         <!-- 오른쪽 상단: 뽑힌/선택한 결과 초슬림 요약 바 + 다시 뽑기 / 처음부터 -->
-        <div class="shrink-0 toy-card px-2.5 py-1.5 bg-gradient-to-r from-yellow-50 via-white to-pink-50 !border-yellow-400 flex flex-col gap-1">
+        <div class="side-card shrink-0 toy-card px-2.5 py-1.5 bg-gradient-to-r from-yellow-50 via-white to-pink-50 !border-yellow-400 flex flex-col gap-1">
           <div class="flex items-center justify-between gap-1.5">
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-bold shrink-0">결과</span>
@@ -885,7 +1254,7 @@
         </div>
 
         <!-- ① 주인공 선택 (10개, 세로 자동 맞춤) -->
-        <div class="flex-[0.92] min-h-0 toy-card px-2.5 py-1.5 bg-gradient-to-br from-white to-pink-50/75 !border-pink-300 flex flex-col">
+        <div class="side-card toy-card px-2.5 py-1.5 bg-gradient-to-br from-white to-pink-50/75 !border-pink-300 flex flex-col">
           <div class="shrink-0 flex items-center justify-between mb-1">
             <div class="flex items-center gap-1.5">
               <span class="w-5 h-5 rounded-full bg-pink-500 text-white text-[11px] font-bold flex items-center justify-center shadow-sm">1</span>
@@ -895,11 +1264,11 @@
               <span>🎲</span><span>랜덤</span>
             </button>
           </div>
-          <div id="heroGrid" class="flex-1 min-h-0 grid grid-cols-5 grid-rows-2 gap-1"></div>
+          <div id="heroGrid" class="choice-grid grid-cols-5"></div>
         </div>
 
         <!-- ② 게임 배경 선택 (10개, 세로 자동 맞춤) -->
-        <div class="flex-[0.92] min-h-0 toy-card px-2.5 py-1.5 bg-gradient-to-br from-white to-sky-50/75 !border-sky-300 flex flex-col">
+        <div class="side-card toy-card px-2.5 py-1.5 bg-gradient-to-br from-white to-sky-50/75 !border-sky-300 flex flex-col">
           <div class="shrink-0 flex items-center justify-between mb-1">
             <div class="flex items-center gap-1.5">
               <span class="w-5 h-5 rounded-full bg-sky-500 text-white text-[11px] font-bold flex items-center justify-center shadow-sm">2</span>
@@ -909,11 +1278,11 @@
               <span>🎲</span><span>랜덤</span>
             </button>
           </div>
-          <div id="bgGrid" class="flex-1 min-h-0 grid grid-cols-5 grid-rows-2 gap-1"></div>
+          <div id="bgGrid" class="choice-grid grid-cols-5"></div>
         </div>
 
         <!-- ③ 게임 종류 선택 (12개, 4x3 그리드로 태블릿 한 화면 맞춤) -->
-        <div class="flex-[1.18] min-h-0 toy-card px-2.5 py-1.5 bg-gradient-to-br from-white to-purple-50/85 !border-purple-300 flex flex-col">
+        <div class="side-card grow-card toy-card px-2.5 py-1.5 bg-gradient-to-br from-white to-purple-50/85 !border-purple-300 flex flex-col">
           <div class="shrink-0 flex items-center justify-between mb-1">
             <div class="flex items-center gap-1.5">
               <span class="w-5 h-5 rounded-full bg-purple-600 text-white text-[11px] font-bold flex items-center justify-center shadow-sm">3</span>
@@ -923,7 +1292,7 @@
               <span>🎲</span><span>랜덤</span>
             </button>
           </div>
-          <div id="gameGrid" class="flex-1 min-h-0 grid grid-cols-3 sm:grid-cols-4 grid-rows-4 sm:grid-rows-3 gap-1"></div>
+          <div id="gameGrid" class="choice-grid grid-cols-3 sm:grid-cols-4"></div>
         </div>
 
       </section>
@@ -933,10 +1302,10 @@
     <!-- ==========================================================
          4. 하단 슬림 바: 게임 업그레이드 미션 + STEP 1~4 진행 안내 (1줄 압축)
     ========================================================== -->
-    <footer class="shrink-0 grid grid-cols-1 md:grid-cols-12 gap-2 items-stretch">
+    <footer class="app-footer">
 
       <!-- 게임 업그레이드 미션 (1줄 수평 바) -->
-      <section class="md:col-span-7 toy-card px-2.5 py-1.5 bg-gradient-to-r from-yellow-50 via-pink-50 to-purple-50 !border-yellow-400 flex flex-wrap sm:flex-nowrap items-center gap-2">
+      <section class="toy-card px-2.5 py-1.5 bg-gradient-to-r from-yellow-50 via-pink-50 to-purple-50 !border-yellow-400 flex flex-wrap sm:flex-nowrap items-center gap-2">
         <div class="flex items-center gap-1.5 shrink-0">
           <span class="text-lg">🚀</span>
           <h3 class="text-xs sm:text-sm font-bold text-purple-950 whitespace-nowrap">업그레이드 미션</h3>
@@ -946,7 +1315,7 @@
           <span>🎁</span><span>미션 뽑기</span>
         </button>
 
-        <div id="missionDisplayBox" class="flex-1 min-w-[140px] rounded-xl bg-white border-2 border-dashed border-pink-400 px-2.5 py-1 text-xs sm:text-[13px] font-bold text-purple-950 flex items-center gap-1.5 truncate">
+        <div id="missionDisplayBox" class="flex-1 min-w-0 rounded-xl bg-white border-2 border-dashed border-pink-400 px-2.5 py-1 text-xs sm:text-[13px] font-bold text-purple-950 flex items-center gap-1.5 truncate">
           <span id="missionIcon" class="text-base shrink-0">⭐</span>
           <span id="missionText" class="truncate">빨리 완성했다면 미션을 뽑아 추가해 보세요!</span>
         </div>
@@ -957,7 +1326,7 @@
       </section>
 
       <!-- STEP 1 ~ STEP 4 하단 안내 (초슬림 4칸) -->
-      <section class="md:col-span-5 toy-card px-2 py-1.5 bg-white flex items-center">
+      <section class="toy-card px-2 py-1.5 bg-white flex items-center">
         <div class="grid grid-cols-4 gap-1.5 w-full">
           <div class="rounded-xl bg-purple-50 border border-purple-200 px-1 py-1 text-center flex flex-col items-center justify-center">
             <span class="text-[9px] font-bold text-purple-600 leading-none">STEP 1</span>
@@ -1234,6 +1603,7 @@
       const SoundFX = (() => {
         let ctx = null;
         let lastRattleTime = 0;
+        let rattleBuf = null;
 
         function getCtx() {
           if (!state.soundEnabled) return null;
@@ -1269,55 +1639,141 @@
           osc.stop(now + 0.11);
         }
 
+        /* 실제 가샤폰 손잡이를 돌릴 때의 기계식 라쳇 소리
+           · 톱니가 하나씩 물리는 '딸깍' — 짧은 노이즈 임펄스 + 밴드패스
+           · 손잡이·몸체가 울리는 플라스틱 공명음
+           · 기어가 도는 낮은 웅웅거림
+           · 마지막에 '철컥!' 하고 걸리는 클릭 */
         function playCrank() {
           const c = getCtx();
           if (!c) return;
-          const now = c.currentTime;
-          // 손잡이 기어가 맞물리며 돌아가는 "드르르르르륵!" 래칫 소리
-          const clickOffsets = [
-            0.00, 0.065, 0.13, 0.19, 0.25, 0.305, 0.36, 0.415,
-            0.47, 0.525, 0.58, 0.64, 0.70, 0.76, 0.825, 0.895,
-            0.97, 1.05, 1.135, 1.22
-          ];
+          const t0 = c.currentTime + 0.01;
 
-          const bufferSize = Math.floor(c.sampleRate * 0.024);
-          const noiseBuffer = c.createBuffer(1, bufferSize, c.sampleRate);
-          const data = noiseBuffer.getChannelData(0);
-          for (let i = 0; i < bufferSize; i++) {
-            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+          const master = c.createGain();
+          master.gain.setValueAtTime(0.95, t0);
+          const comp = c.createDynamicsCompressor();
+          comp.threshold.setValueAtTime(-20, t0);
+          comp.knee.setValueAtTime(12, t0);
+          comp.ratio.setValueAtTime(5, t0);
+          comp.attack.setValueAtTime(0.002, t0);
+          comp.release.setValueAtTime(0.15, t0);
+          master.connect(comp);
+          comp.connect(c.destination);
+
+          // 플라스틱 톱니가 부딪히는 짧은 임펄스용 노이즈
+          const tickLen = Math.floor(c.sampleRate * 0.03);
+          const tickBuf = c.createBuffer(1, tickLen, c.sampleRate);
+          const tickData = tickBuf.getChannelData(0);
+          for (let i = 0; i < tickLen; i++) {
+            tickData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (tickLen * 0.16));
           }
 
-          clickOffsets.forEach((offset, i) => {
-            const t = now + offset;
+          // 톱니 하나가 물리는 소리
+          function tooth(t, vel) {
+            const src = c.createBufferSource();
+            src.buffer = tickBuf;
+            const bp = c.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(2600 + Math.random() * 1400, t);
+            bp.Q.setValueAtTime(2.4, t);
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.5 * vel, t);
+            g.gain.exponentialRampToValueAtTime(0.0008, t + 0.026);
+            src.connect(bp);
+            bp.connect(g);
+            g.connect(master);
+            src.start(t);
+            src.stop(t + 0.03);
 
-            const osc = c.createOscillator();
-            const gain = c.createGain();
-            osc.type = 'sawtooth';
-            const pitch = 290 + (i % 4) * 32 + Math.min(110, i * 5);
-            osc.frequency.setValueAtTime(pitch, t);
-            osc.frequency.exponentialRampToValueAtTime(95, t + 0.032);
-            gain.gain.setValueAtTime(0.18, t);
-            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.036);
-            osc.connect(gain);
-            gain.connect(c.destination);
-            osc.start(t);
-            osc.stop(t + 0.04);
+            // 손잡이 플라스틱이 울리는 짧은 공명
+            const res = c.createOscillator();
+            const rGain = c.createGain();
+            res.type = 'triangle';
+            const f = 620 + Math.random() * 220;
+            res.frequency.setValueAtTime(f, t);
+            res.frequency.exponentialRampToValueAtTime(f * 0.78, t + 0.028);
+            rGain.gain.setValueAtTime(0.12 * vel, t);
+            rGain.gain.exponentialRampToValueAtTime(0.0006, t + 0.034);
+            res.connect(rGain);
+            rGain.connect(master);
+            res.start(t);
+            res.stop(t + 0.04);
 
-            const noise = c.createBufferSource();
-            noise.buffer = noiseBuffer;
-            const filter = c.createBiquadFilter();
-            filter.type = 'bandpass';
-            filter.frequency.setValueAtTime(1650 + (i % 3) * 260, t);
-            filter.Q.setValueAtTime(2.6, t);
-            const nGain = c.createGain();
-            nGain.gain.setValueAtTime(0.24, t);
-            nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.024);
-            noise.connect(filter);
-            filter.connect(nGain);
-            nGain.connect(c.destination);
-            noise.start(t);
-            noise.stop(t + 0.026);
-          });
+            // 몸체가 같이 울리는 낮은 '덜컥'
+            if (Math.random() < 0.45) {
+              const body = c.createOscillator();
+              const bGain = c.createGain();
+              body.type = 'sine';
+              body.frequency.setValueAtTime(210 + Math.random() * 40, t);
+              body.frequency.exponentialRampToValueAtTime(120, t + 0.05);
+              bGain.gain.setValueAtTime(0.1 * vel, t);
+              bGain.gain.exponentialRampToValueAtTime(0.0005, t + 0.06);
+              body.connect(bGain);
+              bGain.connect(master);
+              body.start(t);
+              body.stop(t + 0.07);
+            }
+          }
+
+          // 기어가 도는 낮은 웅웅거림
+          const whirr = c.createOscillator();
+          const whirrLow = c.createBiquadFilter();
+          const whirrGain = c.createGain();
+          whirr.type = 'sawtooth';
+          whirr.frequency.setValueAtTime(58, t0);
+          whirr.frequency.linearRampToValueAtTime(72, t0 + 1.05);
+          whirrLow.type = 'lowpass';
+          whirrLow.frequency.setValueAtTime(260, t0);
+          whirrLow.Q.setValueAtTime(4, t0);
+          whirrGain.gain.setValueAtTime(0.0001, t0);
+          whirrGain.gain.linearRampToValueAtTime(0.05, t0 + 0.12);
+          whirrGain.gain.linearRampToValueAtTime(0.035, t0 + 0.95);
+          whirrGain.gain.linearRampToValueAtTime(0.0001, t0 + 1.1);
+          whirr.connect(whirrLow);
+          whirrLow.connect(whirrGain);
+          whirrGain.connect(master);
+          whirr.start(t0);
+          whirr.stop(t0 + 1.12);
+
+          // 톱니 18개: 처음엔 천천히, 중간에 빠르게, 끝에 살짝 느려지며 물린다
+          let t = 0;
+          const clicks = 18;
+          for (let i = 0; i < clicks; i++) {
+            const p = i / clicks;
+            const vel = 0.7 + 0.3 * Math.sin(Math.PI * Math.min(1, p * 1.25));
+            tooth(t0 + t, vel);
+            const speed = 1 - 0.45 * Math.sin(Math.PI * Math.min(1, p * 1.15));
+            t += 0.064 * speed + (Math.random() - 0.5) * 0.008;
+          }
+
+          // 마지막 '철컥!' — 손잡이가 끝까지 걸리는 소리
+          const endT = t0 + t + 0.03;
+          const clackSrc = c.createBufferSource();
+          clackSrc.buffer = tickBuf;
+          const clackBp = c.createBiquadFilter();
+          clackBp.type = 'bandpass';
+          clackBp.frequency.setValueAtTime(1500, endT);
+          clackBp.Q.setValueAtTime(1.2, endT);
+          const clackGain = c.createGain();
+          clackGain.gain.setValueAtTime(0.6, endT);
+          clackGain.gain.exponentialRampToValueAtTime(0.0008, endT + 0.06);
+          clackSrc.connect(clackBp);
+          clackBp.connect(clackGain);
+          clackGain.connect(master);
+          clackSrc.start(endT);
+          clackSrc.stop(endT + 0.07);
+
+          const clunk = c.createOscillator();
+          const clunkGain = c.createGain();
+          clunk.type = 'sine';
+          clunk.frequency.setValueAtTime(150, endT);
+          clunk.frequency.exponentialRampToValueAtTime(72, endT + 0.14);
+          clunkGain.gain.setValueAtTime(0.3, endT);
+          clunkGain.gain.exponentialRampToValueAtTime(0.0006, endT + 0.16);
+          clunk.connect(clunkGain);
+          clunkGain.connect(master);
+          clunk.start(endT);
+          clunk.stop(endT + 0.17);
         }
 
         function playBallRattle(intensity = 0.7) {
@@ -1328,50 +1784,90 @@
           lastRattleTime = now;
 
           const vol = Math.min(0.24, Math.max(0.04, intensity * 0.2));
-          const baseFreq = 860 + Math.random() * 1180;
+          const baseFreq = 1400 + Math.random() * 1600;
 
+          // 딱딱한 플라스틱 캡슐이 부딪히는 짧은 소리 (노이즈 버퍼는 한 번만 생성)
+          if (!rattleBuf) {
+            const nLen = Math.floor(c.sampleRate * 0.012);
+            rattleBuf = c.createBuffer(1, nLen, c.sampleRate);
+            const nd = rattleBuf.getChannelData(0);
+            for (let i = 0; i < nLen; i++) {
+              nd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (nLen * 0.3));
+            }
+          }
+          const src = c.createBufferSource();
+          src.buffer = rattleBuf;
+          const bp = c.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(baseFreq, now);
+          bp.Q.setValueAtTime(3.2, now);
+          const ng = c.createGain();
+          ng.gain.setValueAtTime(vol, now);
+          ng.gain.exponentialRampToValueAtTime(0.0006, now + 0.03);
+          src.connect(bp);
+          bp.connect(ng);
+          ng.connect(c.destination);
+          src.start(now);
+          src.stop(now + 0.032);
+
+          // 통통 튀는 몸통 울림
           const osc = c.createOscillator();
           const gain = c.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(baseFreq, now);
-          osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.54, now + 0.032);
-          gain.gain.setValueAtTime(vol, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+          osc.frequency.setValueAtTime(baseFreq * 0.42, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.24, now + 0.03);
+          gain.gain.setValueAtTime(vol * 0.55, now);
+          gain.gain.exponentialRampToValueAtTime(0.0006, now + 0.04);
           osc.connect(gain);
           gain.connect(c.destination);
           osc.start(now);
-          osc.stop(now + 0.042);
-
-          const osc2 = c.createOscillator();
-          const gain2 = c.createGain();
-          osc2.type = 'sine';
-          osc2.frequency.setValueAtTime(baseFreq * 1.85, now);
-          gain2.gain.setValueAtTime(vol * 0.45, now);
-          gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
-          osc2.connect(gain2);
-          gain2.connect(c.destination);
-          osc2.start(now);
-          osc2.stop(now + 0.026);
+          osc.stop(now + 0.045);
         }
 
         function playChuteDrop() {
           const c = getCtx();
           if (!c) return;
           const now = c.currentTime;
-          [0, 0.16, 0.29].forEach((offset, idx) => {
-            const t = now + offset;
+
+          // 속이 빈 플라스틱 캡슐이 배출구로 '톡-톡' 떨어지는 소리
+          function capsuleHit(t, amp, pitch) {
             const osc = c.createOscillator();
             const gain = c.createGain();
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(420 - idx * 45, t);
-            osc.frequency.exponentialRampToValueAtTime(190, t + 0.09);
-            gain.gain.setValueAtTime(0.24 / (idx + 1), t);
-            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+            osc.frequency.setValueAtTime(pitch, t);
+            osc.frequency.exponentialRampToValueAtTime(pitch * 0.55, t + 0.08);
+            gain.gain.setValueAtTime(amp, t);
+            gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.09);
             osc.connect(gain);
             gain.connect(c.destination);
             osc.start(t);
-            osc.stop(t + 0.11);
-          });
+            osc.stop(t + 0.1);
+
+            const nLen = Math.floor(c.sampleRate * 0.02);
+            const nb = c.createBuffer(1, nLen, c.sampleRate);
+            const nd = nb.getChannelData(0);
+            for (let i = 0; i < nLen; i++) {
+              nd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (nLen * 0.2));
+            }
+            const src = c.createBufferSource();
+            src.buffer = nb;
+            const bp = c.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(1900, t);
+            bp.Q.setValueAtTime(1.6, t);
+            const ng = c.createGain();
+            ng.gain.setValueAtTime(amp * 0.9, t);
+            ng.gain.exponentialRampToValueAtTime(0.0008, t + 0.03);
+            src.connect(bp);
+            bp.connect(ng);
+            ng.connect(c.destination);
+            src.start(t);
+            src.stop(t + 0.032);
+          }
+
+          capsuleHit(now, 0.3, 330);
+          capsuleHit(now + 0.15, 0.18, 400);
+          capsuleHit(now + 0.27, 0.1, 470);
         }
 
         function playCapsuleOpenFanfare() {
@@ -1497,6 +1993,7 @@
         chuteEmptyText: document.getElementById('chuteEmptyText'),
         droppedCapsule: document.getElementById('droppedCapsule'),
         capsuleTopHalf: document.getElementById('capsuleTopHalf'),
+        capsuleBottomHalf: document.getElementById('capsuleBottomHalf'),
         revealBurst: document.getElementById('revealBurst'),
         revealTitle: document.getElementById('revealTitle'),
         revealHeroIcon: document.getElementById('revealHeroIcon'),
@@ -1829,7 +2326,8 @@
               angle: (i * 0.72) % (Math.PI * 2),
               vAngle: 0,
               colorTop: p.top,
-              colorShade: p.shade
+              colorShade: p.shade,
+              toy: i % 4
             });
           }
           settleQuietly(180);
@@ -2029,6 +2527,41 @@
           }
         }
 
+        // 캡슐 속 장난감 실루엣 (별·하트·동그라미·세모)
+        function toyShape(kind, r) {
+          ctx.beginPath();
+          if (kind === 0) {
+            const spikes = 5;
+            const outer = r * 0.36;
+            const inner = r * 0.15;
+            for (let i = 0; i < spikes * 2; i++) {
+              const rad = i % 2 === 0 ? outer : inner;
+              const a = -Math.PI / 2 + (i * Math.PI) / spikes;
+              const x = Math.cos(a) * rad;
+              const y = Math.sin(a) * rad;
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+          } else if (kind === 1) {
+            const s = r * 0.28;
+            ctx.moveTo(0, s * 0.8);
+            ctx.bezierCurveTo(-s * 1.5, -s * 0.35, -s * 0.55, -s * 1.3, 0, -s * 0.42);
+            ctx.bezierCurveTo(s * 0.55, -s * 1.3, s * 1.5, -s * 0.35, 0, s * 0.8);
+            ctx.closePath();
+          } else if (kind === 2) {
+            ctx.arc(0, 0, r * 0.26, 0, Math.PI * 2);
+          } else {
+            const s = r * 0.34;
+            ctx.moveTo(0, -s);
+            ctx.lineTo(s * 0.95, s * 0.72);
+            ctx.lineTo(-s * 0.95, s * 0.72);
+            ctx.closePath();
+          }
+        }
+
+        /* 실제 일본 가샤폰 캡슐: 위는 투명 반구(속 장난감이 비침), 아래는 불투명 컬러 반구,
+           가운데는 두 반구가 맞물리는 이음새 고리 */
         function drawCapsule(b) {
           ctx.save();
           ctx.translate(b.x, b.y);
@@ -2036,46 +2569,109 @@
 
           const r = b.r;
 
+          // 바닥 그림자
           ctx.beginPath();
-          ctx.arc(2, 3, r, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(76, 29, 149, 0.14)';
+          ctx.ellipse(2, 3.5, r * 0.98, r * 0.9, 0, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(76, 29, 149, 0.13)';
           ctx.fill();
 
+          // 1) 아래쪽 불투명 반구 (파스텔/비비드 컬러)
           ctx.beginPath();
           ctx.arc(0, 0, r, 0, Math.PI);
           ctx.closePath();
-          const botGrad = ctx.createLinearGradient(0, 0, 0, r);
-          botGrad.addColorStop(0, '#ffffff');
-          botGrad.addColorStop(1, '#dbeafe');
+          const botGrad = ctx.createLinearGradient(-r * 0.55, -r * 0.2, r * 0.5, r);
+          botGrad.addColorStop(0, b.colorTop);
+          botGrad.addColorStop(0.55, b.colorShade);
+          botGrad.addColorStop(1, b.colorShade);
           ctx.fillStyle = botGrad;
           ctx.fill();
 
+          // 반구 아래쪽의 둥근 반사광
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.86, Math.PI * 0.24, Math.PI * 0.76);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+          ctx.lineWidth = r * 0.1;
+          ctx.stroke();
+
+          // 2) 투명 반구 안의 장난감 (흰 플라스틱 실루엣)
+          ctx.save();
           ctx.beginPath();
           ctx.arc(0, 0, r, Math.PI, Math.PI * 2);
           ctx.closePath();
-          const topGrad = ctx.createRadialGradient(-r * 0.3, -r * 0.4, r * 0.1, 0, 0, r);
-          topGrad.addColorStop(0, '#ffffff');
-          topGrad.addColorStop(0.28, b.colorTop);
-          topGrad.addColorStop(1, b.colorShade);
-          ctx.fillStyle = topGrad;
+          ctx.clip();
+          ctx.translate(0, -r * 0.3);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+          toyShape(b.toy, r * 0.82);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(55, 75, 115, 0.38)';
+          ctx.lineWidth = Math.max(0.6, r * 0.04);
+          ctx.stroke();
+          ctx.restore();
+
+          // 2-1) 유리에 비치는 캡슐 색 (반투명 플라스틱)
+          ctx.beginPath();
+          ctx.arc(0, 0, r, Math.PI, Math.PI * 2);
+          ctx.closePath();
+          ctx.globalAlpha = 0.28;
+          ctx.fillStyle = b.colorTop;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+
+          // 3) 위쪽 투명 반구 유리 (하이라이트 반사)
+          ctx.beginPath();
+          ctx.arc(0, 0, r, Math.PI, Math.PI * 2);
+          ctx.closePath();
+          const glass = ctx.createRadialGradient(-r * 0.4, -r * 0.6, r * 0.05, 0, -r * 0.05, r * 1.05);
+          glass.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+          glass.addColorStop(0.45, 'rgba(255, 255, 255, 0.12)');
+          glass.addColorStop(0.85, 'rgba(198, 226, 246, 0.1)');
+          glass.addColorStop(1, 'rgba(150, 195, 235, 0.36)');
+          ctx.fillStyle = glass;
           ctx.fill();
 
+          // 유리 테두리(빛 굴절)
           ctx.beginPath();
-          ctx.moveTo(-r + 1, 0);
-          ctx.lineTo(r - 1, 0);
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
-          ctx.lineWidth = 2.6;
+          ctx.arc(0, 0, r * 0.985, Math.PI, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.98)';
+          ctx.lineWidth = Math.max(1.3, r * 0.075);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.88, Math.PI * 1.1, Math.PI * 1.9);
+          ctx.strokeStyle = 'rgba(110, 160, 210, 0.38)';
+          ctx.lineWidth = Math.max(0.8, r * 0.04);
           ctx.stroke();
 
+          // 4) 두 반구가 맞물리는 이음새 고리 (캡슐 중앙의 테)
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 0.99, r * 0.17, 0, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+          ctx.lineWidth = Math.max(1, r * 0.055);
+          ctx.stroke();
+
+          // 이음새 아래 생기는 옅은 그림자
+          ctx.beginPath();
+          ctx.ellipse(0, r * 0.03, r * 0.88, r * 0.13, 0, 0, Math.PI);
+          ctx.strokeStyle = 'rgba(40, 30, 80, 0.12)';
+          ctx.lineWidth = Math.max(1, r * 0.06);
+          ctx.stroke();
+
+          // 5) 캡슐 전체 테두리
           ctx.beginPath();
           ctx.arc(0, 0, r, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-          ctx.lineWidth = 2;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+          ctx.lineWidth = Math.max(1, r * 0.05);
           ctx.stroke();
 
+          // 6) 유리 하이라이트
           ctx.beginPath();
-          ctx.ellipse(-r * 0.34, -r * 0.38, r * 0.24, r * 0.13, -0.5, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+          ctx.ellipse(-r * 0.38, -r * 0.4, r * 0.23, r * 0.11, -0.55, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(r * 0.32, -r * 0.22, r * 0.07, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
           ctx.fill();
 
           ctx.restore();
@@ -2208,7 +2804,7 @@
           el.gachaDial.classList.remove('turning');
 
           el.chuteEmptyText.style.display = 'none';
-          el.capsuleTopHalf.style.background =
+          el.capsuleBottomHalf.style.background =
             CAPSULE_COLORS[Math.floor(Math.random() * CAPSULE_COLORS.length)];
           el.droppedCapsule.classList.add('show');
           SoundFX.playChuteDrop();
