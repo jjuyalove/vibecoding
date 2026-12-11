@@ -141,7 +141,7 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        flex: 1 1 361px;
+        flex: 1 1 300px;
         min-width: 0;
       }
       #missionDisplayBox {
@@ -177,7 +177,6 @@
         margin-bottom: 4px;
       }
       .app-shell #promptOutput {
-        height: 44px;
         font-size: 12.5px;
         line-height: 1.35;
       }
@@ -280,7 +279,7 @@
     }
 
     /* =========================================
-       상단 보라색 프롬프트 카드 (나만의 게임주문)
+       상단 보라색 프롬프트 카드 (나만의 게임 프롬프트)
     ========================================= */
     .prompt-hero-card {
       background: linear-gradient(135deg, #7e57e2 0%, #6f46d8 55%, #7b4ce2 100%);
@@ -311,12 +310,15 @@
       100% { transform: scale(1); }
     }
 
-    .prompt-textarea::-webkit-scrollbar {
-      width: 6px;
-    }
-    .prompt-textarea::-webkit-scrollbar-thumb {
-      background: rgba(124, 58, 237, 0.28);
-      border-radius: 999px;
+    /* 프롬프트는 첫 줄부터 마지막 줄까지 잘림·스크롤 없이 전부 펼쳐진다 */
+    .prompt-textarea {
+      height: auto;
+      max-height: none;
+      overflow: hidden;
+      field-sizing: content;
+      white-space: pre-wrap;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
     }
 
     /* =========================================
@@ -350,7 +352,7 @@
       opacity: 0.6;
     }
 
-    /* 민트/하늘색 주문 복사 버튼 */
+    /* 민트/하늘색 프롬프트 복사 버튼 */
     .btn-mint {
       background: linear-gradient(180deg, #8df2f7 0%, #5ee0eb 100%);
       color: #134e4a;
@@ -436,6 +438,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      flex: 0 0 auto;
       padding: 2px 12px 3px;
       border-radius: 10px;
       background: linear-gradient(180deg, #fffdf3 0%, #ffeaa0 100%);
@@ -447,9 +450,12 @@
     .gacha-title-main {
       font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
       color: #b91c1c;
       text-shadow: 0 1px 0 #ffffff;
+      white-space: nowrap;
+      word-break: keep-all;
     }
 
     .gacha-title-sub {
@@ -1066,45 +1072,55 @@
     </header>
 
     <!-- ==========================================================
-         2. 상단 보라색 프롬프트 카드 (나만의 게임주문)
+         2. 상단 보라색 프롬프트 카드 (나만의 게임 프롬프트)
     ========================================================== -->
     <section class="app-prompt prompt-hero-card px-3.5 sm:px-5 py-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+      <div class="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 mb-2">
         <div class="min-w-0">
           <h2 class="text-base sm:text-lg lg:text-xl font-bold text-white flex items-center gap-1.5 leading-tight drop-shadow-sm">
             <span>🪄</span>
-            <span>나만의 게임주문 (프롬프트)</span>
+            <span>나만의 게임 프롬프트</span>
           </h2>
           <p id="promptSubtitle" class="text-[11px] sm:text-xs font-medium text-purple-100 leading-tight mt-0.5">
-            완성된 주문을 복사해서 캔바 코드에 붙여 넣어요!
+            완성된 프롬프트를 복사해서 캔바 코드에 붙여 넣어요!
           </p>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="copyPromptBtn" type="button" class="btn-3d btn-mint px-4 sm:px-5 py-1.5 sm:py-2 text-sm sm:text-base flex items-center gap-1.5">
-            <span>📋</span>
-            <span>주문 복사</span>
-          </button>
-          <a
-            href="https://www.canva.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-3d btn-canva px-3.5 sm:px-4 py-1.5 sm:py-2 text-sm sm:text-base flex items-center gap-1 no-underline"
-          >
-            <span>🎨</span>
-            <span>캔바 열기</span>
-          </a>
+        <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0">
+          <div class="flex items-center gap-1.5">
+            <button id="reSpinBtn" type="button" class="btn-3d btn-yellow px-2.5 py-1.5 text-xs sm:text-sm flex items-center gap-1">
+              <span>🎰</span><span>다시 뽑기</span>
+            </button>
+            <button id="resetBtn" type="button" class="btn-3d btn-soft px-2.5 py-1.5 text-xs sm:text-sm flex items-center gap-1">
+              <span>🔄</span><span>처음부터</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="copyPromptBtn" type="button" class="btn-3d btn-mint px-3.5 sm:px-5 py-1.5 sm:py-2 text-sm sm:text-base flex items-center gap-1.5">
+              <span>📋</span>
+              <span>프롬프트 복사</span>
+            </button>
+            <a
+              href="https://www.canva.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-3d btn-canva px-3 sm:px-4 py-1.5 sm:py-2 text-sm sm:text-base flex items-center gap-1 no-underline"
+            >
+              <span>🎨</span>
+              <span>캔바 열기</span>
+            </a>
+          </div>
         </div>
       </div>
 
-      <!-- 하얀색 둥근 프롬프트 표시 상자 -->
+      <!-- 하얀색 둥근 프롬프트 표시 상자 (내용 높이만큼 전부 펼쳐짐) -->
       <div id="promptInnerBox" class="prompt-inner-box px-3.5 sm:px-4 py-2">
         <textarea
           id="promptOutput"
           readonly
           rows="2"
-          class="prompt-textarea w-full h-[64px] md:h-[58px] lg:h-[66px] bg-transparent text-[#2d225a] text-[13px] sm:text-sm lg:text-[15px] font-medium leading-snug focus:outline-none resize-none"
-          aria-label="자동 완성된 나만의 게임주문 프롬프트"
+          class="prompt-textarea w-full bg-transparent text-[#2d225a] text-[13px] sm:text-sm lg:text-[15px] font-medium leading-snug focus:outline-none resize-none"
+          aria-label="자동으로 완성된 나만의 게임 프롬프트"
         ></textarea>
       </div>
     </section>
@@ -1112,7 +1128,7 @@
     <!-- ==========================================================
          3. 중앙 2분할 (태블릿 md 이상부터 50% : 50% 좌우 분할 & 화면 높이 자동 맞춤)
             - 왼쪽: 대형 3D 장난감 가챠 자판기
-            - 오른쪽: 선택 결과 요약 바 + 직접 선택 버튼 (주인공/배경/게임종류 12종)
+            - 오른쪽: 직접 선택 버튼 (주인공/배경/게임종류 12종)
     ========================================================== -->
     <main class="app-main">
 
@@ -1128,7 +1144,7 @@
               <span class="arcade-bulb"></span>
             </div>
             <div class="gacha-title-plate min-w-0">
-              <span class="gacha-title-main">가샤폰</span>
+              <span class="gacha-title-main">게임 프롬프트</span>
               <span class="gacha-title-sub">AI 게임 랜덤 뽑기</span>
             </div>
             <div class="flex items-center gap-1">
@@ -1229,44 +1245,8 @@
         </div>
       </section>
 
-      <!-- [오른쪽] 현재 선택 결과 요약 + 직접 선택 버튼 -->
+      <!-- [오른쪽] 직접 선택 버튼 (주인공/배경/게임 종류) -->
       <section class="app-side">
-
-        <!-- 오른쪽 상단: 뽑힌/선택한 결과 초슬림 요약 바 + 다시 뽑기 / 처음부터 -->
-        <div class="side-card shrink-0 toy-card px-2.5 py-1.5 bg-gradient-to-r from-yellow-50 via-white to-pink-50 !border-yellow-400 flex flex-col gap-1">
-          <div class="flex items-center justify-between gap-1.5">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span class="px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-bold shrink-0">결과</span>
-              <h3 id="selectedGameTitle" class="text-xs sm:text-sm font-bold text-purple-950 truncate">
-                구름 위 유니콘의 초고속 런!
-              </h3>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button id="reSpinBtn" type="button" class="btn-3d btn-yellow px-2 py-0.5 text-[11px] flex items-center gap-0.5">
-                <span>🎰</span><span>다시 뽑기</span>
-              </button>
-              <button id="resetBtn" type="button" class="btn-3d btn-soft px-2 py-0.5 text-[11px] flex items-center gap-0.5">
-                <span>🔄</span><span>처음부터</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- 3개 선택 결과 칩 (1줄 압축 표시) -->
-          <div class="grid grid-cols-3 gap-1">
-            <div class="rounded-lg bg-pink-50 border border-pink-200 px-1.5 py-0.5 flex items-center justify-center gap-1 min-w-0">
-              <span id="resHeroIcon" class="text-base leading-none shrink-0">🦄</span>
-              <span id="resHeroName" class="text-[11px] sm:text-xs font-bold text-purple-950 truncate">유니콘</span>
-            </div>
-            <div class="rounded-lg bg-sky-50 border border-sky-200 px-1.5 py-0.5 flex items-center justify-center gap-1 min-w-0">
-              <span id="resBgIcon" class="text-base leading-none shrink-0">☁️</span>
-              <span id="resBgName" class="text-[11px] sm:text-xs font-bold text-purple-950 truncate">구름 위</span>
-            </div>
-            <div class="rounded-lg bg-purple-50 border border-purple-200 px-1.5 py-0.5 flex items-center justify-center gap-1 min-w-0">
-              <span id="resGameIcon" class="text-base leading-none shrink-0">🏃</span>
-              <span id="resGameName" class="text-[11px] sm:text-xs font-bold text-purple-950 truncate">달리기 러너</span>
-            </div>
-          </div>
-        </div>
 
         <!-- ① 주인공 선택 (10개, 세로 자동 맞춤) -->
         <div class="side-card toy-card px-2.5 py-1.5 bg-gradient-to-br from-white to-pink-50/75 !border-pink-300 flex flex-col">
@@ -1331,9 +1311,9 @@
         </button>
 
         <div id="missionMsgRow">
-          <div id="missionDisplayBox" class="flex-1 min-w-0 rounded-xl bg-white border-2 border-dashed border-pink-400 px-2.5 py-1 text-xs sm:text-[13px] font-bold text-purple-950 flex items-center gap-1.5 truncate">
-            <span id="missionIcon" class="text-base shrink-0">⭐</span>
-            <span id="missionText" class="truncate">빨리 완성했다면 미션을 뽑아 추가해 보세요!</span>
+          <div id="missionDisplayBox" class="flex-1 min-w-0 rounded-xl bg-white border-2 border-dashed border-pink-400 px-2.5 py-1 text-xs sm:text-[13px] font-bold text-purple-950 flex items-center gap-1.5">
+            <span id="missionIcon" class="text-base shrink-0 leading-none">⭐</span>
+            <span id="missionText" class="min-w-0 leading-tight">빨리 완성했다면 미션을 뽑아 추가해 보세요!</span>
           </div>
 
           <button id="copyMissionBtn" type="button" class="btn-3d btn-pink px-2.5 py-1 text-xs shrink-0 flex items-center gap-1 disabled:opacity-50" disabled>
@@ -1351,7 +1331,7 @@
           </div>
           <div class="rounded-xl bg-pink-50 border border-pink-200 px-1 py-1 text-center flex flex-col items-center justify-center">
             <span class="text-[9px] font-bold text-pink-600 leading-none">STEP 2</span>
-            <div class="text-[11px] font-bold text-purple-950 leading-tight mt-0.5 whitespace-nowrap">📋 주문복사</div>
+            <div class="text-[11px] font-bold text-purple-950 leading-tight mt-0.5 whitespace-nowrap">📋 프롬프트복사</div>
           </div>
           <div class="rounded-xl bg-sky-50 border border-sky-200 px-1 py-1 text-center flex flex-col items-center justify-center">
             <span class="text-[9px] font-bold text-sky-600 leading-none">STEP 3</span>
@@ -1988,13 +1968,6 @@
         heroGrid: document.getElementById('heroGrid'),
         bgGrid: document.getElementById('bgGrid'),
         gameGrid: document.getElementById('gameGrid'),
-        selectedGameTitle: document.getElementById('selectedGameTitle'),
-        resHeroIcon: document.getElementById('resHeroIcon'),
-        resHeroName: document.getElementById('resHeroName'),
-        resBgIcon: document.getElementById('resBgIcon'),
-        resBgName: document.getElementById('resBgName'),
-        resGameIcon: document.getElementById('resGameIcon'),
-        resGameName: document.getElementById('resGameName'),
         promptInnerBox: document.getElementById('promptInnerBox'),
         promptOutput: document.getElementById('promptOutput'),
         promptSubtitle: document.getElementById('promptSubtitle'),
@@ -2170,7 +2143,15 @@
         el.promptInnerBox.classList.remove('prompt-updated');
         void el.promptInnerBox.offsetWidth;
         el.promptInnerBox.classList.add('prompt-updated');
-        el.promptOutput.scrollTop = el.promptOutput.scrollHeight;
+        autoResizePrompt();
+      }
+
+      /* 프롬프트 상자를 글자 전체 높이에 맞춰 펼친다 (잘림·스크롤 없음) */
+      function autoResizePrompt() {
+        const box = el.promptOutput;
+        if (!box) return;
+        box.style.height = 'auto';
+        box.style.height = `${box.scrollHeight}px`;
       }
 
       function syncUI() {
@@ -2191,24 +2172,17 @@
           card.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
         });
 
-        el.resHeroIcon.textContent = hero ? hero.icon : '❓';
-        el.resHeroName.textContent = hero ? hero.name : '골라주세요';
-        el.resBgIcon.textContent = bg ? bg.icon : '❓';
-        el.resBgName.textContent = bg ? bg.name : '골라주세요';
-        el.resGameIcon.textContent = game ? game.icon : '❓';
-        el.resGameName.textContent = game ? game.shortName : '골라주세요';
-
         if (title) {
-          el.selectedGameTitle.textContent = title;
           el.promptOutput.value = prompt;
           el.promptSubtitle.textContent = state.currentMission
             ? `🎨 ${style.short} · 🚀 미션 추가 완료!`
-            : `🎨 ${style.short} · 완성된 주문을 복사해서 캔바 코드에 붙여 넣어요!`;
+            : `🎨 ${style.short} · 완성된 프롬프트를 복사해서 캔바 코드에 붙여 넣어요!`;
         } else {
-          el.selectedGameTitle.textContent = '주인공·배경·게임 종류를 골라 보세요!';
-          el.promptOutput.value = '왼쪽 가챠 손잡이를 돌리거나, 오른쪽에서 주인공 · 배경 · 게임 종류를 모두 선택하면 나만의 게임 주문이 자동으로 완성돼요!';
-          el.promptSubtitle.textContent = '주인공, 배경, 게임 종류를 모두 고르면 주문이 완성돼요!';
+          el.promptOutput.value = '왼쪽 가챠 손잡이를 돌리거나, 오른쪽에서 주인공 · 배경 · 게임 종류를 모두 선택하면 나만의 게임 프롬프트가 자동으로 완성돼요!';
+          el.promptSubtitle.textContent = '주인공, 배경, 게임 종류를 모두 고르면 프롬프트가 완성돼요!';
         }
+
+        autoResizePrompt();
       }
 
       /* ==========================================================
@@ -2939,9 +2913,9 @@
             syncUI();
             if (buildGameData().title) {
               highlightPromptBox();
-              showToast('🚀 미션 추가 완료! 상단 게임 주문이 새로 만들어졌어요!');
+              showToast('🚀 미션 추가 완료! 상단 게임 프롬프트가 새로 만들어졌어요!');
             } else {
-              showToast('🎁 미션이 뽑혔어요! 게임을 고르면 주문에 자동으로 들어가요!');
+              showToast('🎁 미션이 뽑혔어요! 게임을 고르면 프롬프트에 자동으로 들어가요!');
             }
 
             SoundFX.playCopySuccess();
@@ -2976,6 +2950,16 @@
         } catch (err) {
           console.error('초기화 오류:', err);
         }
+      }
+
+      // 화면 크기·방향이 바뀌어도 프롬프트가 잘리지 않게 다시 펼친다
+      let promptResizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(promptResizeTimer);
+        promptResizeTimer = setTimeout(autoResizePrompt, 120);
+      });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(autoResizePrompt);
       }
 
       if (document.readyState === 'complete') {
